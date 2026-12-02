@@ -1,69 +1,71 @@
-// services/calendar.ts
 import { createClient } from '@/lib/server';
-
-export interface CalendarEventData {
-  id: number;
-  class_id: number;
-  name: string;
-  short_name: string;
-  rate_per_session: number;
-  type: 'FIXED' | 'EXTRA';
-  day_of_week: number;
-  start_time: string;
-  end_time: string;
-  valid_from: string;
-  valid_to: string | null;
-}
+import type {
+  CalendarBundle,
+  ClassRateRecord,
+  ClassRecord,
+  ClassScheduleRecord,
+  SessionOverrideRecord,
+} from '@/lib/payroll';
 
 export const CalendarService = {
-  /**
-   * Lấy toàn bộ lịch dạy của các lớp thuộc về user hiện tại
-   */
-  async fetchCalendarData(userId: string): Promise<CalendarEventData[]> {
+  async fetchCalendarBundle(userId?: string): Promise<CalendarBundle> {
     const supabase = await createClient();
+    let targetUserId = userId;
+    if (!targetUserId) {
+      const {
+        data: { user },
+        error,
+      } = await supabase.auth.getUser();
+      if (error || !user) throw new Error('Phiên đăng nhập hết hạn.');
+      targetUserId = user.id;
+    }
 
-    // 1. Lấy tất cả lớp học của user hiện tại
-    const { data: classesData, error: classErr } = await supabase
+    const { data: clsRows, error: clsErr } = await supabase
       .from('classes')
-      .select('id, name, short_name, rate_per_session, type')
-      .eq('user_id', userId);
+      .select('id, user_id, name, short_name, type, created_at')
+      .eq('user_id', targetUserId)
+      .order('created_at', { ascending: true });
 
-    if (classErr) throw classErr;
-    if (!classesData || classesData.length === 0) return [];
+    if (clsErr) throw new Error(clsErr.message || 'Lỗi tải lớp học');
+    const classes = (clsRows || []) as ClassRecord[];
+    if (classes.length === 0) {
+      return { classes: [], rates: [], schedules: [], overrides: [] };
+    }
 
-    const classIds = classesData.map(c => c.id);
+    const classIds = classes.map((c) => c.id);
+    const [ratesRes, schedsRes, overridesRes] = await Promise.all([
+      supabase
+        .from('class_rates')
+        .select('id, class_id, rate_per_session, valid_from, valid_to, created_at')
+        .in('class_id', classIds)
+        .order('valid_from', { ascending: true }),
+      supabase
+        .from('class_schedules')
+        .select('id, class_id, day_of_week, start_time, end_time, valid_from, valid_to')
+        .in('class_id', classIds)
+        .order('valid_from', { ascending: true }),
+      supabase
+        .from('session_overrides')
+        .select('id, user_id, class_id, session_date, action, start_time, end_time, rate_override, note, created_at')
+        .eq('user_id', targetUserId)
+        .order('session_date', { ascending: true }),
+    ]);
 
-    // 2. Lấy toàn bộ lịch dạy của các lớp này
-    const { data: schedulesData, error: scheduleErr } = await supabase
-      .from('class_schedules')
-      .select('id, class_id, day_of_week, start_time, end_time, valid_from, valid_to')
-      .in('class_id', classIds);
+    if (ratesRes.error) throw new Error(ratesRes.error.message || 'Lỗi tải đơn giá');
+    if (schedsRes.error) throw new Error(schedsRes.error.message || 'Lỗi tải lịch dạy');
+    if (overridesRes.error) throw new Error(overridesRes.error.message || 'Lỗi tải ngày nghỉ/dạy bù');
 
-    if (scheduleErr) throw scheduleErr;
-    if (!schedulesData || schedulesData.length === 0) return [];
-
-    // 3. Ghép kết quả
-    const results: CalendarEventData[] = [];
-    schedulesData.forEach((sched: any) => {
-      const cls = classesData.find(c => c.id === sched.class_id);
-      if (cls) {
-        const scheduleType = sched.valid_from === sched.valid_to ? 'EXTRA' : cls.type;
-        results.push({
-          id: sched.id,
-          class_id: sched.class_id,
-          name: cls.name,
-          short_name: cls.short_name,
-          rate_per_session: cls.rate_per_session,
-          type: scheduleType,
-          day_of_week: sched.day_of_week,
-          start_time: sched.start_time,
-          end_time: sched.end_time,
-          valid_from: sched.valid_from,
-          valid_to: sched.valid_to
-        });
-      }
-    });
-
-    return results;
-  }
+    return {
+      classes,
+      rates: (ratesRes.data || []).map((r) => ({
+        ...(r as ClassRateRecord),
+        rate_per_session: Number(r.rate_per_session) || 0,
+      })),
+      schedules: (schedsRes.data || []) as ClassScheduleRecord[],
+      overrides: (overridesRes.data || []).map((o) => ({
+        ...(o as SessionOverrideRecord),
+        rate_override: o.rate_override !== null && o.rate_override !== undefined ? Number(o.rate_override) : null,
+      })),
+    };
+  },
 };

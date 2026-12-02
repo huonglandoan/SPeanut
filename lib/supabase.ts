@@ -5,10 +5,12 @@ import { createBrowserClient } from '@supabase/ssr';
 const ENV_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const ENV_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
 
+type BrowserSupabaseClient = ReturnType<typeof createBrowserClient>;
+
 // Khởi tạo client mặc định dùng env vars thật
-const defaultSupabase = typeof window !== 'undefined'
+const defaultSupabase: BrowserSupabaseClient | null = typeof window !== 'undefined'
   ? createBrowserClient(ENV_URL, ENV_KEY)
-  : (null as any);
+  : null;
 
 // Hàm kiểm tra tính hợp lệ của Supabase Config tùy biến
 function isValidSupabaseConfig(url: string | null, key: string | null): boolean {
@@ -55,17 +57,17 @@ const getActiveClient = () => {
 };
 
 // Export proxy để tất cả các component dùng import { supabase } from '@/lib/supabase' tự động sử dụng db động
-export const supabase = new Proxy({}, {
-  get(target, prop, receiver) {
+export const supabase = new Proxy({} as BrowserSupabaseClient, {
+  get(_target, prop) {
     const activeClient = getActiveClient();
     if (!activeClient) return undefined;
-    const value = activeClient[prop];
+    const value = activeClient[prop as keyof BrowserSupabaseClient];
     if (typeof value === 'function') {
       return value.bind(activeClient);
     }
     return value;
-  }
-}) as any;
+  },
+});
 
 // Intercept fetch client-side để tự động đính kèm custom database headers vào các API routes gọi lên Next.js backend
 if (typeof window !== 'undefined') {
@@ -79,9 +81,9 @@ if (typeof window !== 'undefined') {
       let urlStr = '';
       if (typeof input === 'string') {
         urlStr = input;
-      } else if (input && (input as any).url) {
-        urlStr = (input as any).url;
-      } else if (input && typeof input.toString === 'function') {
+      } else if (input instanceof Request) {
+        urlStr = input.url;
+      } else if (input instanceof URL) {
         urlStr = input.toString();
       }
 

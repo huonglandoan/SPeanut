@@ -1,0 +1,144 @@
+/* app/components/profile/AvatarCropModal.module.css */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.cropSection {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  width: 100%;
+  animation: fadeIn 0.2s ease-out;
+}
+
+.cropTitle {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-title);
+  margin: 0;
+  text-align: center;
+}
+
+.cropWrapper {
+  width: 220px;
+  height: 220px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: var(--bg-app);
+  border: 2px dashed var(--border);
+  border-radius: 24px;
+  padding: 8px;
+}
+
+.cropBox {
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  overflow: hidden;
+  position: relative;
+  background-color: #000;
+  cursor: move;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+  touch-action: none;
+}
+
+.cropMask {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-radius: 50%;
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.4);
+  pointer-events: none;
+}
+
+.zoomControl {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  max-width: 280px;
+}
+
+.zoomLabel {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-main);
+  text-align: center;
+}
+
+.zoomSlider {
+  width: 100%;
+  -webkit-appearance: none;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--border);
+  outline: none;
+  transition: background 450ms ease-in;
+}
+
+.zoomSlider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--primary, #735BF2);
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(115, 91, 242, 0.3);
+  transition: transform 0.1s ease;
+}
+
+.zoomSlider::-webkit-slider-thumb:hover {
+  transform: scale(1.2);
+}
+
+.cropActions {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+  max-width: 280px;
+  margin-top: 8px;
+}
+
+.cropCancelBtn {
+  flex: 1;
+  padding: 12px;
+  background: var(--bg-app);
+  border: 1.5px solid var(--border);
+  color: var(--text-main);
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.cropCancelBtn:hover {
+  background: rgba(255, 59, 48, 0.05);
+  color: #ff3b30;
+  border-color: rgba(255, 59, 48, 0.2);
+}
+
+.cropConfirmBtn {
+  flex: 1;
+  padding: 12px;
+  background: var(--primary, #735BF2);
+  border: none;
+  color: #ffffff;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(115, 91, 242, 0.2);
+  transition: all 0.2s ease;
+}
+
+.cropConfirmBtn:hover {
+  background: #5b43d6;
+  box-shadow: 0 6px 16px rgba(115, 91, 242, 0.3);
+}

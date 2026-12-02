@@ -1,11 +1,10 @@
 import { NextResponse } from 'next/server';
-import { cookies } from 'next/headers';
 import { createClient, ensureUserProfileExists } from '@/lib/server';
 
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get('code');
-  const next = searchParams.get('next') ?? '/';
+  const next = searchParams.get('next') ?? '/dashboard';
   
   // Kiểm tra xem Supabase/Google có trả về lỗi trực tiếp không
   const oauthError = searchParams.get('error_description') || searchParams.get('error');
@@ -27,27 +26,7 @@ export async function GET(request: Request) {
       // Đảm bảo thông tin user tồn tại trong bảng public.users
       await ensureUserProfileExists(supabase, data.user);
       
-      // Lưu Google provider tokens vào cookies nếu có
-      if (data.session) {
-        const cookieStore = await cookies();
-        const isProduction = process.env.NODE_ENV === 'production';
-        if (data.session.provider_token) {
-          cookieStore.set('google_provider_token', data.session.provider_token, {
-            path: '/',
-            maxAge: 3600, // 1 hour
-            sameSite: 'lax',
-            secure: isProduction,
-          });
-        }
-        if (data.session.provider_refresh_token) {
-          cookieStore.set('google_provider_refresh_token', data.session.provider_refresh_token, {
-            path: '/',
-            maxAge: 30 * 24 * 3600, // 30 days
-            sameSite: 'lax',
-            secure: isProduction,
-          });
-        }
-      }
+      // Đồng bộ profile cơ bản cho người dùng đăng nhập lần đầu; quyền Google Calendar được xin riêng khi đồng bộ lịch.
       
       // Đăng nhập thành công, chuyển hướng về trang chủ
       return NextResponse.redirect(`${origin}${next}`);

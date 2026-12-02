@@ -13,8 +13,26 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Nội dung cần đọc trống." }, { status: 400 });
     }
 
-    // Lấy 9Router URL và KEY từ env hoặc từ client header truyền lên
-    const ninerouterUrl = process.env.NINEROUTER_URL || request.headers.get("x-ninerouter-url");
+    const envUrl = process.env.NINEROUTER_URL;
+    const headerUrl = request.headers.get("x-ninerouter-url");
+    if (!envUrl && headerUrl) {
+      try {
+        const parsed = new URL(headerUrl);
+        const host = parsed.hostname.toLowerCase();
+        if (
+          parsed.protocol !== "https:" ||
+          host === "localhost" ||
+          host.endsWith(".local") ||
+          host.endsWith(".internal") ||
+          /^127\.|^10\.|^192\.168\.|^169\.254\.|^0\.|^172\.(1[6-9]|2\d|3[01])\./.test(host)
+        ) {
+          return NextResponse.json({ error: "URL 9Router không hợp lệ." }, { status: 400 });
+        }
+      } catch {
+        return NextResponse.json({ error: "URL 9Router không hợp lệ." }, { status: 400 });
+      }
+    }
+    const ninerouterUrl = envUrl || headerUrl;
     const ninerouterKey = process.env.NINEROUTER_KEY || request.headers.get("x-ninerouter-key");
 
     if (!ninerouterUrl) {
@@ -57,20 +75,21 @@ export async function POST(request: Request) {
         "Cache-Control": "public, max-age=3600"
       }
     });
-  } catch (error: any) {
-    if (error.code === 'ENOTFOUND' || error.code === 'ECONNREFUSED') {
-      console.error(`[AI Connect Error] ${error.code}: Failed to reach 9Router endpoint for TTS.`);
+  } catch (error: unknown) {
+    const errObj = error as { code?: string; message?: string };
+    if (errObj?.code === 'ENOTFOUND' || errObj?.code === 'ECONNREFUSED') {
+      console.error(`[AI Connect Error] ${errObj.code}: Failed to reach 9Router endpoint for TTS.`);
     } else {
       console.error("Lỗi POST /api/ai/tts:", error);
     }
-    
-    let friendlyMessage = error.message || "Có lỗi xảy ra khi xử lý giọng nói.";
-    if (error.code === 'ENOTFOUND') {
+
+    let friendlyMessage = errObj?.message || "Có lỗi xảy ra khi xử lý giọng nói.";
+    if (errObj?.code === 'ENOTFOUND') {
       friendlyMessage = "Không thể tìm thấy địa chỉ máy chủ 9Router (Lỗi DNS ENOTFOUND). Vui lòng cấu hình lại URL trong Cài đặt.";
-    } else if (error.code === 'ECONNREFUSED') {
+    } else if (errObj?.code === 'ECONNREFUSED') {
       friendlyMessage = "Kết nối tới máy chủ 9Router bị từ chối (Lỗi ECONNREFUSED). Hãy chắc chắn rằng máy chủ 9Router đang chạy.";
     }
-    
+
     return NextResponse.json({ error: "Lỗi kết nối", message: friendlyMessage }, { status: 500 });
   }
 }

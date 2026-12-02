@@ -10,118 +10,18 @@
   padding: 12px 16px calc(110px + env(safe-area-inset-bottom, 20px));
 }
 
-.mainContent {
-  width: 100%;
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 32px;
-  flex-wrap: wrap;
-}
-
-.calendarShell {
-  flex: 1 1 560px;
-  min-width: 280px;
-  max-width: 760px;
-}
-
-.eventPanel {
-  flex: 0 0 360px;
-  width: 100%;
-  max-width: 420px;
-}
-
-.container {
-  position: relative;
-  display: flex;
-  width: 70px;
-  height: 30px;
-  background-color: var(--bg-input);
-  border: 1.5px solid var(--border);
-  border-radius: 9999px;
-  margin: 0 0 30px auto;
-  padding: 2px;
-  overflow: hidden;
-  box-sizing: border-box;
-}
-
 @media (min-width: 768px) {
   .wrapper {
     padding: 40px 16px 140px;
   }
-  .container {
-    min-height: auto;
-    border-radius: 40px;
-    border: 1px solid var(--border);
-    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.16);
-  }
-  :global(.dark) .container {
-    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.65);
-  }
 }
 
-/* ── Top bar ────────────────────────────────────────────────────── */
-.topBar {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  padding: 56px 20px 8px;
-}
-
-@media (min-width: 768px) {
-  .topBar {
-    padding-top: 32px;
-  }
-}
-
-/* ── Shared icon button ─────────────────────────────────────────── */
-
-.iconBtn {
-  width: 36px;
-  height: 36px;
-  border-radius: 12px;
-  border: 1px solid var(--border);
-  background-color: var(--card);
-  color: var(--foreground);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: background-color 0.15s ease;
-  padding: 0;
-}
-
-.iconBtn:hover {
-  background-color: var(--muted);
-}
-
-.iconBtn svg {
-  width: 15px;
-  height: 15px;
-  display: block;
-}
-
-/* ── Drag indicator ─────────────────────────────────────────────── */
-
-.dragWrap {
-  display: flex;
-  justify-content: center;
-  margin: 16px 0 12px;
-}
-
-.dragPill {
-  width: 32px;
-  height: 4px;
-  border-radius: 2px;
-  background-color: var(--border);
-}
 /* ── Bottom navigation ──────────────────────────────────────────── */
-
 .fab {
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
-  top: -27px; /* Cân chỉnh lại để núm FAB nằm chính giữa khe hở */
+  top: -27px;
   z-index: 120;
   width: 52px;
   height: 52px;
@@ -161,11 +61,11 @@
 }
 
 .bottomShell {
-  position: fixed !important; 
-  bottom: 0 !important;       
+  position: fixed !important;
+  bottom: 0 !important;
   left: 0 !important;
   right: 0 !important;
-  z-index: 1000 !important;   
+  z-index: 1000 !important;
   width: 100%;
 }
 
@@ -173,8 +73,6 @@
   background-color: var(--card);
   border-top: 1px solid var(--border);
   transition: background-color 0.3s ease;
-  
-  /* Bo nhẹ hai góc trên của thanh bottom bar cho có cảm giác mềm mại như app mobile xịn */
   border-top-left-radius: 16px;
   border-top-right-radius: 16px;
   box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.04);
@@ -192,6 +90,7 @@
     padding-bottom: 14px;
   }
 }
+
 .navGroup {
   flex: 1;
   display: flex;
@@ -231,50 +130,14 @@
   display: block;
 }
 
-
-.switchBtn {
-  position: relative;
-  flex: 1;                  
-  background: none;
-  border: none;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--text-title);  
-  cursor: pointer;
-  text-align: center;
-  z-index: 2;                
-  mix-blend-mode: difference;
-  transition: color 0.3s;
-}
-
 @media (max-width: 768px) {
   .switchContainer {
-    margin-right: 16px;     
-    transform: scale(0.95);  
+    margin-right: 16px;
+    transform: scale(0.95);
   }
 }
 
 @media (max-width: 900px) {
-  .mainContent {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .calendarShell,
-  .eventPanel {
-    max-width: 100%;
-    width: 100%;
-  }
-
-  .monthHeader {
-    padding: 0 12px 12px;
-  }
-
-  .weekdays,
-  .calGrid {
-    padding: 0 12px;
-  }
-
   .navRow {
     padding: 12px 16px 24px;
   }
@@ -285,95 +148,63 @@
 
   .switchContainer {
     margin-right: 0;
-    margin-bottom: 20px;
-    transform: scale(0.98);
-  }
-
-  .eventList {
-    padding-bottom: 24px;
+    transform: scale(0.96);
   }
 }
-
-.actionGroup {
-  margin-top: 35px;
-  display: flex;
-  flex-direction: column;    
-  gap: 12px;                 
-  align-items: center;
-}
-
-:global(html.dark) .switchBtn {
-  color: #ffffff;
-}
-
-@media (max-width: 480px) {
-  .authCard {
-    padding: 30px 20px;      
-    box-shadow: none;        
-  }
-
-  .authTitle {
-    font-size: 2.1rem;       
-    margin-bottom: 25px;
-  }
-  
-  .actionGroup {
-    margin-top: 25px;
-    gap: 10px;              
-  }
-}
-
 
 .topHeader {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
   width: 100%;
-  margin-bottom: 24px;
+  margin-bottom: 20px;
 }
 
 .switchContainer {
   position: relative;
   display: flex;
-  width: 70px;              
-  height: 30px;              
-  background-color: var(--bg-input); 
+  width: 70px;
+  height: 30px;
+  background-color: var(--bg-input);
   border: 1.5px solid var(--border);
-  border-radius: 9999px;     
-  margin: 0 0 0 auto;     
+  border-radius: 9999px;
+  margin: 0 0 0 auto;
   padding: 2px;
-  overflow: hidden;          
+  overflow: hidden;
   box-sizing: border-box;
+  flex-shrink: 0;
 }
 
 .slider {
   position: absolute;
   top: 2px;
   left: 2px;
-  width: 35px;              
-  height: 23px;              
-  background-color: var(--border); 
-  border-radius: 9999px;     
-  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); 
-  z-index: 1;                
+  width: 31px;
+  height: 23px;
+  background-color: var(--border);
+  border-radius: 9999px;
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: 1;
 }
 
 :global(html.dark) .slider {
-  transform: translateX(65px); 
+  transform: translateX(32px);
 }
 
 .switchBtn {
   position: relative;
-  flex: 1;                  
+  flex: 1;
   background: none;
   border: none;
-  font-size: 0.8rem;        
+  font-size: 0.8rem;
   font-weight: 600;
-  color: var(--text-title);  
+  color: var(--text-title);
   cursor: pointer;
   text-align: center;
-  z-index: 2;                
-  mix-blend-mode: difference; 
+  z-index: 2;
+  mix-blend-mode: difference;
   transition: color 0.3s;
 }
 

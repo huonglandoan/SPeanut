@@ -1,14 +1,16 @@
-/* =============== CÀI ĐẶT FONT CHỮ TOÀN CỤC =============== */
-.Card, 
-.tabWrapper, 
-.fieldInput, 
-.buttonPrimary {
+/* app/styles/Class.module.css */
+.Card,
+.tabWrapper,
+.fieldInput {
   font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 .Card {
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
   background-color: var(--bg-card, #ffffff);
   border: 1px solid var(--border, #e5e5e7);
   border-radius: 20px;
@@ -26,7 +28,6 @@
   }
 }
 
-/* =============== THANH CHUYỂN TAB =============== */
 .tabWrapper {
   display: flex;
   gap: 8px;
@@ -98,7 +99,6 @@
   }
 }
 
-/* =============== THÔNG BÁO =============== */
 .errorText {
   color: #ff3b30;
   background: #ffebee;
@@ -139,7 +139,6 @@
   text-align: left;
 }
 
-/* =============== DANH SÁCH LỚP HỌC =============== */
 .classList {
   display: flex;
   flex-direction: column;
@@ -158,225 +157,6 @@
   padding: 40px 20px;
   font-size: 15px;
   font-style: italic;
-}
-
-/* =============== CARD LỚP HỌC MINI =============== */
-.classItemCardMini {
-  display: flex;
-  flex-direction: row;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  background: var(--bg-card, #ffffff);
-  border: 1px solid var(--border, #e5e5e7);
-  border-radius: 16px;
-  padding: 16px;
-  transition: all 0.3s ease;
-  position: relative;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
-}
-
-.classItemCardMini:hover {
-  box-shadow: 0 4px 18px rgba(99, 102, 241, 0.15);
-  border-color: var(--primary, #6366f1);
-  transform: translateY(-1px);
-}
-
-@media (min-width: 768px) {
-  .classItemCardMini {
-    padding: 16px 20px;
-    gap: 16px;
-  }
-}
-
-/* =============== NỘI DUNG CARD =============== */
-.cardTop {
-  display: flex;
-  justify-content: flex-start;
-  align-items: center;
-  margin-bottom: 6px;
-}
-
-.cardLeft {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.cardDot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-
-/* Sử dụng Font Mono cho thời gian để các con số thẳng hàng đẹp mắt */
-.cardTime {
-  font-family: var(--font-geist-mono), Courier, monospace;
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--text-main, #555);
-  background: rgba(0, 0, 0, 0.04);
-  padding: 2px 8px;
-  border-radius: 4px;
-}
-
-:global(.dark) .cardTime {
-  background: rgba(255, 255, 255, 0.06);
-  color: var(--text-main);
-}
-
-@media (min-width: 768px) {
-  .cardTime {
-    font-size: 12px;
-    padding: 4px 10px;
-  }
-}
-
-.classMeta {
-  margin-top: 2px;
-  text-align: left;
-}
-
-.classNameText {
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--text-title, #1d1d1f);
-  margin: 0 0 4px 0;
-  line-height: 1.25;
-}
-
-@media (min-width: 768px) {
-  .classNameText {
-    font-size: 17px;
-  }
-}
-
-.classSubText {
-  font-size: 12px;
-  color: var(--text-main, #86868b);
-  margin: 0;
-  line-height: 1.35;
-  text-align: left;
-}
-
-@media (min-width: 768px) {
-  .classSubText {
-    font-size: 13px;
-  }
-}
-
-/* =============== PHẦN BÊN PHẢI CARD =============== */
-.classRightSide {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  justify-content: center;
-  gap: 8px;
-  min-width: 100px;
-}
-
-/* Sử dụng Font Mono cho phần hiển thị học phí/tỷ lệ số */
-.classRateText {
-  font-family: var(--font-geist-mono), Courier, monospace;
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--primary, #6366f1);
-  white-space: nowrap;
-}
-
-@media (min-width: 768px) {
-  .classRateText {
-    font-size: 18px;
-  }
-}
-
-.actionButtons {
-  display: flex;
-  gap: 6px;
-}
-
-@media (min-width: 768px) {
-  .actionButtons {
-    gap: 8px;
-  }
-}
-
-.miniActionBtnMini {
-  background: var(--bg-app, #f5f5f7);
-  border: 1px solid var(--border, #e5e5e7);
-  border-radius: 8px;
-  padding: 8px 12px;
-  font-size: 16px;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  line-height: 1;
-  color: var(--text-title, #1d1d1f);
-}
-
-.miniActionBtnMini:hover:not(:disabled) {
-  background: var(--border, #e5e5e7);
-  transform: scale(1.05);
-}
-
-.miniActionBtnMini:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-@media (min-width: 768px) {
-  .miniActionBtnMini {
-    padding: 10px 14px;
-    font-size: 18px;
-  }
-}
-
-/* =============== KHUNG ĐỔI LỊCH INLINE =============== */
-.inlineEditPanel {
-  background: var(--bg-app, #f9f9fb);
-  border: 2px dashed var(--border, #d1d1d6);
-  border-radius: 12px;
-  padding: 16px;
-  margin-top: 16px;
-  animation: slideDown 0.3s ease;
-}
-
-@keyframes slideDown {
-  from {
-    opacity: 0;
-    transform: translateY(-10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.editPanelTitle {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--text-main, #555);
-  margin: 0 0 12px 0;
-}
-
-@media (min-width: 768px) {
-  .editPanelTitle {
-    font-size: 15px;
-  }
-}
-
-/* =============== FORM TẠO MỚI =============== */
-.formScrollable {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-@media (min-width: 768px) {
-  .formScrollable {
-    gap: 20px;
-  }
 }
 
 .fieldPanel {
@@ -424,7 +204,6 @@
   }
 }
 
-/* =============== LƯỚI CHỌN NGÀY =============== */
 .weekGrid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(50px, 1fr));
@@ -438,103 +217,13 @@
   }
 }
 
-/* =============== NÚT PRIMARY =============== */
-.buttonPrimary {
-  background-color: #735BF2;
-  color: white;
-  border: none;
-  border-radius: 12px;
-  padding: 16px 24px;
-  font-size: 15px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  box-shadow: 0 4px 16px rgba(115, 91, 242, 0.3);
-  margin-top: 8px;
-}
-
-.buttonPrimary:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(115, 91, 242, 0.4);
-}
-
-.buttonPrimary:active:not(:disabled) {
-  transform: translateY(0);
-}
-
-.buttonPrimary:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-  transform: none;
-}
-
-@media (min-width: 768px) {
-  .buttonPrimary {
-    padding: 18px 32px;
-    font-size: 16px;
-  }
-}
-
-/* =============== SCROLLBAR TÙY CHỈNH =============== */
-.formScrollable::-webkit-scrollbar {
-  width: 6px;
-}
-
-.formScrollable::-webkit-scrollbar-track {
-  background: #f5f5f7;
-  border-radius: 10px;
-}
-
-.formScrollable::-webkit-scrollbar-thumb {
-  background: #d1d1d6;
-  border-radius: 10px;
-}
-
-.formScrollable::-webkit-scrollbar-thumb:hover {
-  background: #86868b;
-}
-
-/* =============== RESPONSIVE UTILITIES =============== */
 @media (max-width: 480px) {
   .Card {
     padding: 12px;
     border-radius: 12px;
   }
-  
-  .classNameText {
-    font-size: 15px;
-  }
-  
-  .classRateText {
-    font-size: 16px;
-  }
-  
-  .miniActionBtnMini {
-    padding: 6px 10px;
-    font-size: 14px;
-  }
 }
 
-/* =============== NHÓM LỚP THEO TÊN =============== */
-
-/* Wrapper bọc lớp mới nhất + các tháng cũ trong cùng 1 nhóm */
-.classGroup {
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-}
-
-/* Khu vực collapse/expand các tháng cũ */
-.olderCopiesWrap {
-  margin-top: -4px;
-  padding: 0 4px 4px 12px;
-  border-left: 2px solid var(--border, #e5e5e7);
-  margin-left: 16px;
-}
-
-/* Nút toggle "X tháng cũ hơn" / "Ẩn bớt" */
 .olderToggleBtn {
   display: inline-flex;
   align-items: center;
@@ -553,7 +242,7 @@
 }
 
 .olderToggleBtn:hover {
-  background: var(--bg-hover, rgba(99,102,241,0.06));
+  background: var(--bg-hover, rgba(99, 102, 241, 0.06));
   color: var(--primary, #6366f1);
   border-color: var(--primary, #6366f1);
 }
@@ -563,78 +252,6 @@
   opacity: 0.6;
 }
 
-/* Card nhỏ gọn cho các tháng cũ hơn */
-.classItemCardOld {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 12px;
-  margin-bottom: 4px;
-  background: var(--bg-muted, rgba(120,120,128,0.06));
-  border-radius: 10px;
-  border: 1px dashed var(--border, #e5e5e7);
-  transition: background 0.2s ease;
-}
-
-.classItemCardOld:hover {
-  background: var(--bg-hover, rgba(99,102,241,0.05));
-  border-color: var(--primary-light, rgba(99,102,241,0.3));
-}
-
-/* =============== GỢI Ý TÊN LỚP DROPDOWN =============== */
-.suggestDropdown {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  right: 0;
-  z-index: 50;
-  max-height: 180px;
-  overflow-y: auto;
-  background: var(--bg-card, #fff);
-  border: 1px solid var(--border, #e5e5e7);
-  border-radius: 12px;
-  box-shadow: 0 8px 24px rgba(0,0,0,0.12);
-  margin-top: 4px;
-  padding: 4px;
-}
-
-.suggestItem {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  width: 100%;
-  padding: 8px 12px;
-  border: none;
-  background: transparent;
-  cursor: pointer;
-  border-radius: 8px;
-  transition: background 0.15s ease;
-  text-align: left;
-  gap: 8px;
-}
-
-.suggestItem:hover {
-  background: var(--bg-hover, rgba(99,102,241,0.08));
-}
-
-.suggestName {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text-title, #1c1c1e);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.suggestMeta {
-  font-size: 11px;
-  font-weight: 500;
-  color: var(--muted-foreground, #8e8e93);
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-
-/* =============== CHIP THÙ LAO NHANH =============== */
 .rateChips {
   display: flex;
   flex-wrap: wrap;
@@ -657,11 +274,18 @@
 .rateChip:hover {
   border-color: var(--primary, #6366f1);
   color: var(--primary, #6366f1);
-  background: rgba(99,102,241,0.06);
+  background: rgba(99, 102, 241, 0.06);
 }
 
 .rateChipActive {
   border-color: var(--primary, #6366f1);
   background: var(--primary, #6366f1);
   color: #fff;
+}
+
+.endedSectionWrap {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }

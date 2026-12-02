@@ -1,0 +1,190 @@
+/* app/components/class/ClassCard.module.css */
+.classItemCardMini {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  background: var(--bg-card, #ffffff);
+  border: 1px solid var(--border, #e5e5e7);
+  border-radius: 16px;
+  padding: 16px;
+  transition: all 0.3s ease;
+  position: relative;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+}
+
+.classItemCardMini:hover {
+  box-shadow: 0 4px 18px rgba(99, 102, 241, 0.15);
+  border-color: var(--primary, #6366f1);
+  transform: translateY(-1px);
+}
+
+@media (min-width: 768px) {
+  .classItemCardMini {
+    padding: 16px 20px;
+    gap: 16px;
+  }
+}
+
+.classItemCardClickable {
+  cursor: pointer;
+}
+
+.classItemCardEnded {
+  opacity: 0.72;
+  border-style: dashed;
+}
+
+.cardTop {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.cardLeft {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.cardDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.cardTime {
+  font-family: var(--font-geist-mono), Courier, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-main, #555);
+  background: rgba(0, 0, 0, 0.04);
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+:global(.dark) .cardTime {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-main);
+}
+
+@media (min-width: 768px) {
+  .cardTime {
+    font-size: 12px;
+    padding: 4px 10px;
+  }
+}
+
+.statusPillUpcoming {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #735bf2;
+  background: rgba(115, 91, 242, 0.1);
+  padding: 2px 8px;
+  border-radius: 9999px;
+}
+
+.statusPillEnded {
+  display: inline-flex;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted-foreground, #8e8e93);
+  background: rgba(120, 120, 128, 0.12);
+  padding: 2px 8px;
+  border-radius: 9999px;
+}
+
+.classMeta {
+  margin-top: 2px;
+  text-align: left;
+}
+
+.classNameText {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-title, #1d1d1f);
+  margin: 0 0 4px 0;
+  line-height: 1.25;
+}
+
+@media (min-width: 768px) {
+  .classNameText {
+    font-size: 17px;
+  }
+}
+
+.classSubText {
+  font-size: 12px;
+  color: var(--text-main, #86868b);
+  margin: 0;
+  line-height: 1.35;
+  text-align: left;
+}
+
+@media (min-width: 768px) {
+  .classSubText {
+    font-size: 13px;
+  }
+}
+
+.classRightSide {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 8px;
+  min-width: 100px;
+}
+
+.classRateText {
+  font-family: var(--font-geist-mono), Courier, monospace;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--primary, #6366f1);
+  white-space: nowrap;
+}
+
+@media (min-width: 768px) {
+  .classRateText {
+    font-size: 18px;
+  }
+}
+
+.settingsIconBtn {
+  background: var(--bg-app, #f5f5f7);
+  border: 1px solid var(--border, #e5e5e7);
+  border-radius: 10px;
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--text-main, #555);
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.settingsIconBtn:hover {
+  border-color: var(--primary, #735bf2);
+  color: var(--primary, #735bf2);
+  background: rgba(115, 91, 242, 0.08);
+}
+
+@media (max-width: 480px) {
+  .classNameText {
+    font-size: 15px;
+  }
+  .classRateText {
+    font-size: 16px;
+  }
+}

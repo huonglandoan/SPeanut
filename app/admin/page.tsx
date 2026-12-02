@@ -23,7 +23,7 @@ export default function AdminPage() {
       if (session.user.email !== 'admin@speanut.com' && session.user.email !== '111111@speanut.com') {
         // Đã đăng nhập nhưng không phải tài khoản admin -> Đẩy về trang chủ của giáo viên
         alert('Bạn không có quyền truy cập trang quản trị!');
-        router.push('/');
+        router.push('/dashboard');
         return;
       }
 
@@ -34,11 +34,12 @@ export default function AdminPage() {
     checkAdmin();
 
     // Lắng nghe trạng thái đăng xuất hoặc thay đổi session
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event: any, session: any) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(
+      (event: string, session: { user?: { email?: string | null } } | null) => {
       if (event === 'SIGNED_OUT') {
         router.push('/login');
-      } else if (session && session.user.email !== 'admin@speanut.com' && session.user.email !== '111111@speanut.com') {
-        router.push('/');
+      } else if (session?.user && session.user.email !== 'admin@speanut.com' && session.user.email !== '111111@speanut.com') {
+        router.push('/dashboard');
       }
     });
 

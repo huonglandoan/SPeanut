@@ -108,9 +108,9 @@ export default function Footer() {
           </h4>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
             <div style={{ display: 'flex', gap: '16px', fontSize: '13.5px', color: 'var(--muted-foreground)' }}>
-              <Link href="#" style={{ color: 'inherit', textDecoration: 'none' }} onClick={(e) => e.preventDefault()}>Chính sách bảo mật</Link>
+              <Link href="/privacy" style={{ color: 'inherit', textDecoration: 'none' }}>Chính sách bảo mật</Link>
               <span>•</span>
-              <Link href="#" style={{ color: 'inherit', textDecoration: 'none' }} onClick={(e) => e.preventDefault()}>Điều khoản dịch vụ</Link>
+              <Link href="/terms" style={{ color: 'inherit', textDecoration: 'none' }}>Điều khoản dịch vụ</Link>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginTop: '4px' }}>
               <a

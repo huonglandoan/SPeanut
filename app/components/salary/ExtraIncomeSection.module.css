@@ -1,0 +1,152 @@
+/* app/components/salary/ExtraIncomeSection.module.css */
+.extraIncomeSection {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.03);
+}
+
+:global(.dark) .extraIncomeSection {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.extraForm {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+}
+
+.extraInput {
+  flex: 2;
+  padding: 10px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  background-color: var(--bg-input);
+  color: var(--text-title);
+  font-size: 14px;
+  transition: all 0.2s ease;
+}
+
+.extraInput:focus,
+.extraInputAmount:focus {
+  outline: none;
+  border-color: var(--primary, #735BF2);
+}
+
+.extraInputAmount {
+  flex: 1;
+  padding: 10px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  background-color: var(--bg-input);
+  color: var(--text-title);
+  font-size: 14px;
+  transition: all 0.2s ease;
+}
+
+.extraAddBtn {
+  background-color: var(--primary, #735BF2);
+  color: #ffffff;
+  border: none;
+  border-radius: 12px;
+  padding: 10px 16px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  transition: all 0.2s ease;
+}
+
+.extraAddBtn:hover {
+  background-color: #5b43d6;
+  transform: translateY(-1px);
+}
+
+.extraList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+}
+
+.extraEmptyText {
+  text-align: center;
+  color: var(--text-main);
+  font-size: 13px;
+  margin: 8px 0;
+  font-style: italic;
+}
+
+.extraItem {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 14px;
+  background-color: var(--bg-app);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  transition: all 0.2s ease;
+}
+
+.extraItem:hover {
+  border-color: var(--primary, #735BF2);
+}
+
+.extraItemLeft {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.extraItemName {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-title);
+}
+
+.extraItemRight {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.extraItemAmount {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--primary, #735BF2);
+}
+
+.extraDelBtn {
+  background: transparent;
+  border: none;
+  color: #ff3b30;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 8px;
+  transition: all 0.2s ease;
+}
+
+.extraDelBtn:hover {
+  background-color: rgba(255, 59, 48, 0.08);
+}
+
+@media (max-width: 500px) {
+  .extraForm {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .extraAddBtn {
+    justify-content: center;
+    padding: 12px;
+  }
+}

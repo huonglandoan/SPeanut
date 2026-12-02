@@ -1,0 +1,153 @@
+/* app/components/ai/AiPreviewCards.module.css */
+.previewCard {
+  background-color: var(--card);
+  border: 2px solid var(--primary);
+  border-radius: 16px;
+  padding: 16px;
+  margin-top: 8px;
+  box-shadow: 0 8px 24px rgba(115, 91, 242, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  animation: scaleIn 0.3s ease;
+}
+
+@keyframes scaleIn {
+  from { transform: scale(0.95); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.previewHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.previewBadge {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 4px 8px;
+  border-radius: 9999px;
+  text-transform: uppercase;
+}
+
+.badgeFixed {
+  background-color: rgba(0, 179, 131, 0.1);
+  color: #00B383;
+}
+
+.badgeExtra {
+  background-color: rgba(255, 176, 0, 0.1);
+  color: #FFB000;
+}
+
+.badgeSchedule {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 4px 8px;
+  border-radius: 9999px;
+  text-transform: uppercase;
+  background-color: rgba(47, 128, 237, 0.1);
+  color: #2f80ed;
+}
+
+.badgeRate {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 4px 8px;
+  border-radius: 9999px;
+  text-transform: uppercase;
+  background-color: rgba(242, 153, 74, 0.1);
+  color: #f2994a;
+}
+
+.badgeDelete {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 4px 8px;
+  border-radius: 9999px;
+  text-transform: uppercase;
+  background-color: rgba(235, 87, 87, 0.1);
+  color: #eb5757;
+}
+
+.previewRate {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--primary);
+}
+
+.previewTitle {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text-title);
+}
+
+.previewMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  background-color: var(--muted);
+  border-radius: 12px;
+}
+
+.metaItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--muted-foreground);
+}
+
+.metaIcon {
+  color: var(--primary);
+  flex-shrink: 0;
+}
+
+.previewActions {
+  display: flex;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.confirmBtn {
+  flex: 2;
+  background-color: var(--primary);
+  color: #ffffff;
+  border: none;
+  padding: 10px 16px;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.confirmBtn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(115, 91, 242, 0.3);
+}
+
+.cancelBtn {
+  flex: 1;
+  background-color: var(--muted);
+  color: var(--text-main);
+  border: 1px solid var(--border);
+  padding: 10px 16px;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: center;
+}
+
+.cancelBtn:hover {
+  background-color: var(--border);
+}

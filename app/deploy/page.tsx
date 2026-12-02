@@ -1,30 +1,62 @@
 // app/deploy/page.tsx
 'use client'
 
-import { useState, useEffect } from 'react';
+import { useState, useSyncExternalStore } from 'react';
+import Link from 'next/link';
 import { createClient } from '@supabase/supabase-js';
 import { ArrowLeft, Save, RefreshCw, Trash2, Database, ShieldAlert, Sparkles, CheckCircle2 } from 'lucide-react';
 import styles from '../styles/Deploy.module.css';
 
+interface DeployConfigValues {
+  companyName: string;
+  supabaseUrl: string;
+  supabaseAnonKey: string;
+  googleClientId: string;
+}
+
+const EMPTY_DEPLOY_CONFIG: DeployConfigValues = {
+  companyName: '',
+  supabaseUrl: '',
+  supabaseAnonKey: '',
+  googleClientId: '',
+};
+
+const emptySubscribe = () => () => {};
+
+function readDeployConfig(): DeployConfigValues {
+  if (typeof window === 'undefined') return EMPTY_DEPLOY_CONFIG;
+  return {
+    companyName: localStorage.getItem('speanut_config_company_name') || '',
+    supabaseUrl: localStorage.getItem('speanut_config_supabase_url') || '',
+    supabaseAnonKey: localStorage.getItem('speanut_config_supabase_anon_key') || '',
+    googleClientId: localStorage.getItem('speanut_config_google_client_id') || '',
+  };
+}
+
 export default function DeployConfigPage() {
-  const [companyName, setCompanyName] = useState('');
-  const [supabaseUrl, setSupabaseUrl] = useState('');
-  const [supabaseAnonKey, setSupabaseAnonKey] = useState('');
-  const [googleClientId, setGoogleClientId] = useState('');
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
+
+  return (
+    <DeployConfigForm
+      key={mounted ? 'client' : 'server'}
+      initialConfig={mounted ? readDeployConfig() : EMPTY_DEPLOY_CONFIG}
+    />
+  );
+}
+
+function DeployConfigForm({ initialConfig }: { initialConfig: DeployConfigValues }) {
+  const [companyName, setCompanyName] = useState(initialConfig.companyName);
+  const [supabaseUrl, setSupabaseUrl] = useState(initialConfig.supabaseUrl);
+  const [supabaseAnonKey, setSupabaseAnonKey] = useState(initialConfig.supabaseAnonKey);
+  const [googleClientId, setGoogleClientId] = useState(initialConfig.googleClientId);
 
   const [testStatus, setTestStatus] = useState<'idle' | 'testing' | 'success' | 'error'>('idle');
   const [testMessage, setTestMessage] = useState('');
   const [saveSuccess, setSaveSuccess] = useState(false);
-
-  // Load configuration from localStorage on mount
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      setCompanyName(localStorage.getItem('speanut_config_company_name') || '');
-      setSupabaseUrl(localStorage.getItem('speanut_config_supabase_url') || '');
-      setSupabaseAnonKey(localStorage.getItem('speanut_config_supabase_anon_key') || '');
-      setGoogleClientId(localStorage.getItem('speanut_config_google_client_id') || '');
-    }
-  }, []);
 
   // Save config to localStorage
   const handleSave = (e: React.FormEvent) => {
@@ -93,7 +125,7 @@ export default function DeployConfigPage() {
       const tempClient = createClient(supabaseUrl.trim(), supabaseAnonKey.trim());
       
       // Attempt to query standard users table
-      const { data, error } = await tempClient
+      const { error } = await tempClient
         .from('users')
         .select('id')
         .limit(1);
@@ -113,20 +145,21 @@ export default function DeployConfigPage() {
         setTestStatus('success');
         setTestMessage('Thử nghiệm thành công! Kết nối cơ sở dữ liệu hoạt động chính xác và bảng users đã sẵn sàng.');
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
+      const message = err instanceof Error ? err.message : 'Sai địa chỉ URL hoặc khóa API';
       setTestStatus('error');
-      setTestMessage(`Không thể kết nối: ${err.message || 'Sai địa chỉ URL hoặc khóa API'}`);
+      setTestMessage(`Không thể kết nối: ${message}`);
     }
   };
 
   return (
     <div className={styles.deployWrapper}>
       <article className={styles.deployCard}>
-        <a href="/" className={styles.navLink}>
+        <Link href="/" className={styles.navLink}>
           <ArrowLeft size={16} />
           <span>Quay lại Trang chủ</span>
-        </a>
+        </Link>
 
         <header style={{ marginBottom: '32px' }}>
           <h1 className={styles.deployTitle}>
@@ -275,10 +308,10 @@ export default function DeployConfigPage() {
               Tạo một project trống mới trên <a href="https://supabase.com" target="_blank" rel="noopener noreferrer" style={{ color: '#00b383', fontWeight: 600 }}>Supabase</a>.
             </li>
             <li className={styles.instructionItem}>
-              Mở và copy toàn bộ nội dung file SQL <a href="file:///Users/macbook/Desktop/SPeanut/supabase_migration_unified.sql" style={{ color: '#735bf2', fontWeight: 500 }}>supabase_migration_unified.sql</a> ở thư mục gốc của dự án.
+              Mở và copy toàn bộ nội dung file SQL <span className={styles.codeBlock}>supabase_setup_clean.sql</span> ở thư mục gốc của dự án.
             </li>
             <li className={styles.instructionItem}>
-              Dán đoạn code SQL đó vào mục **SQL Editor** trên trang quản trị dự án Supabase mới của đối tác và nhấn nút **Run** để tự động thiết lập toàn bộ bảng biểu, RLS policies, dữ liệu mẫu của giáo viên Peanut, tạo RPC và tạo sẵn tài khoản quản trị mặc định (<span className={styles.codeBlock}>admin@speanut.com</span> với mật khẩu <span className={styles.codeBlock}>111111</span>).
+              Dán đoạn code SQL đó vào mục **SQL Editor** trên trang quản trị dự án Supabase mới của đối tác và nhấn nút **Run** để tự động thiết lập toàn bộ bảng biểu chuẩn V2, RLS policies và các RPC cần thiết.
             </li>
             <li className={styles.instructionItem}>
               Lấy **Project URL** và **Anon Key** từ mục *Project Settings -{">"} API* của Supabase dán vào form trên, lưu lại là bạn đã có một phiên bản hệ thống hoàn toàn cô lập dành riêng cho công ty đó!

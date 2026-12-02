@@ -6,7 +6,7 @@ export const dynamic = 'force-dynamic';
 export async function GET() {
   try {
     const supabaseServer = await createClient();
-    const { data: { user }, error: userError } = await supabaseServer.auth.getUser();
+    const { data: { user } } = await supabaseServer.auth.getUser();
 
     if (!user || (user.email !== 'admin@speanut.com' && user.email !== '111111@speanut.com')) {
       return NextResponse.json(
@@ -31,10 +31,11 @@ export async function GET() {
     }
 
     return NextResponse.json(data, { status: 200 });
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error('Lỗi hệ thống tại API GET /api/admin/audit-logs:', err);
+    const message = err instanceof Error ? err.message : 'Lỗi hệ thống khi tải nhật ký.';
     return NextResponse.json(
-      { error: err.message || 'Lỗi hệ thống khi tải nhật ký.' },
+      { error: message },
       { status: 500 }
     );
   }
@@ -72,10 +73,11 @@ export async function POST(request: Request) {
     }
 
     return NextResponse.json({ success: true }, { status: 201 });
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error('Lỗi tại POST /api/admin/audit-logs:', err);
+    const message = err instanceof Error ? err.message : 'Lỗi hệ thống.';
     return NextResponse.json(
-      { error: err.message || 'Lỗi hệ thống.' },
+      { error: message },
       { status: 500 }
     );
   }

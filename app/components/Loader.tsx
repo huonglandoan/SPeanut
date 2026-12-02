@@ -8,7 +8,7 @@ interface LoaderProps {
   fullscreen?: boolean;
 }
 
-export function PeanutLoader({ size = 80, fullscreen = false }: LoaderProps) {
+export function PeanutLoader({ text, size = 80, fullscreen = false }: LoaderProps) {
   const containerStyle: React.CSSProperties = fullscreen
     ? {
         position: 'fixed',
@@ -17,8 +17,8 @@ export function PeanutLoader({ size = 80, fullscreen = false }: LoaderProps) {
         flexDirection: 'column',
         justifyContent: 'center',
         alignItems: 'center',
-        background: 'rgba(253, 246, 236, 0.95)',
-        backdropFilter: 'blur(4px)',
+        gap: '12px',
+        backgroundColor: 'var(--background, #f8fafc)',
         zIndex: 9999,
       }
     : {
@@ -26,6 +26,7 @@ export function PeanutLoader({ size = 80, fullscreen = false }: LoaderProps) {
         flexDirection: 'column',
         justifyContent: 'center',
         alignItems: 'center',
+        gap: '10px',
         padding: '40px 20px',
         width: '100%',
       };
@@ -51,6 +52,18 @@ export function PeanutLoader({ size = 80, fullscreen = false }: LoaderProps) {
           priority
         />
       </div>
+      {text && (
+        <p
+          style={{
+            margin: 0,
+            fontSize: '13.5px',
+            fontWeight: 600,
+            color: 'var(--muted-foreground, #64748b)',
+          }}
+        >
+          {text}
+        </p>
+      )}
     </div>
   );
 }

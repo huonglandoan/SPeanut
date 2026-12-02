@@ -4,8 +4,8 @@ export default function robots(): MetadataRoute.Robots {
   return {
     rules: {
       userAgent: '*',
-      allow: '/',
-      disallow: ['/api/'],
+      allow: ['/', '/privacy', '/terms', '/login'],
+      disallow: ['/api/', '/admin/', '/dashboard'],
     },
     sitemap: 'https://s-peanut.vercel.app/sitemap.xml',
   };

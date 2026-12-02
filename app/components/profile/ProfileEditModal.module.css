@@ -1,0 +1,108 @@
+/* app/components/profile/ProfileEditModal.module.css */
+.formSection {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  text-align: left;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+}
+
+:global(.dark) .formSection {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+}
+
+.inputGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.inputLabel {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-title);
+  padding-left: 2px;
+}
+
+.inputField {
+  width: 100%;
+  padding: 12px 16px;
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  background-color: var(--bg-input);
+  color: var(--text-title);
+  font-size: 14px;
+  transition: all 0.2s ease;
+}
+
+.inputField:focus {
+  outline: none;
+  border-color: var(--primary, #735BF2);
+  box-shadow: 0 0 0 3px rgba(115, 91, 242, 0.15);
+}
+
+.fileInputWrapper {
+  position: relative;
+  display: inline-block;
+  width: 100%;
+}
+
+.fileInputLabel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 12px;
+  border: 1.5px dashed var(--border);
+  border-radius: 12px;
+  background-color: var(--bg-app);
+  color: var(--text-main);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.fileInputLabel:hover {
+  border-color: var(--primary, #735BF2);
+  color: var(--primary, #735BF2);
+  background-color: rgba(115, 91, 242, 0.03);
+}
+
+.fileInput {
+  display: none;
+}
+
+.saveBtn {
+  width: 100%;
+  padding: 14px;
+  background-color: var(--primary, #735BF2);
+  color: #ffffff;
+  border: none;
+  border-radius: 16px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 4px 16px rgba(115, 91, 242, 0.25);
+  margin-top: 8px;
+}
+
+.saveBtn:hover {
+  background-color: #5b43d6;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(115, 91, 242, 0.35);
+}
+
+.saveBtn:active {
+  transform: translateY(0);
+}

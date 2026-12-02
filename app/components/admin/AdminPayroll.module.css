@@ -1,0 +1,102 @@
+/* app/components/admin/AdminPayroll.module.css */
+.payrollHeaderRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.payrollTableWrapper {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background-color: var(--card);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+}
+
+:global(.dark) .payrollTableWrapper {
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+}
+
+.payrollTable {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 14px;
+}
+
+.payrollTable th {
+  background-color: var(--muted);
+  color: var(--muted-foreground);
+  padding: 14px 16px;
+  font-weight: 600;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.payrollTable td {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+  color: var(--foreground);
+}
+
+.payrollTable tr:last-child td {
+  border-bottom: none;
+}
+
+.payrollTable tr:hover td {
+  background-color: var(--muted);
+}
+
+.payrollQrCol {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.payrollBankInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.payrollBankBrand {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--foreground);
+}
+
+.payrollBankMeta {
+  font-size: 11px;
+  color: var(--muted-foreground);
+}
+
+.exportAllBtn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  background-color: #00B383;
+  color: #ffffff;
+  border: none;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 179, 131, 0.2);
+  transition: all 0.2s ease;
+}
+
+.exportAllBtn:hover {
+  background-color: #009970;
+  transform: translateY(-1px);
+}
+
+.exportAllBtn:active {
+  transform: translateY(0);
+}

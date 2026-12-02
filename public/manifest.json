@@ -2,7 +2,7 @@
   "name": "SPeanut Portal",
   "short_name": "SPeanut",
   "description": "Hệ thống quản lý thù lao và lịch dạy học thông minh cho trợ giảng SPeanut.",
-  "start_url": "/",
+  "start_url": "/dashboard",
   "display": "standalone",
   "background_color": "#E8E8F0",
   "theme_color": "#735BF2",

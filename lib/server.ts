@@ -1,5 +1,5 @@
-// @/lib/server.ts
 import { createServerClient } from '@supabase/ssr';
+import type { User } from '@supabase/supabase-js';
 import { cookies, headers } from 'next/headers';
 
 function isValidSupabaseConfig(url: string | null, key: string | null): boolean {
@@ -25,16 +25,17 @@ export async function createClient() {
       url = customUrl!.trim();
       anonKey = customAnonKey!.trim();
     }
-  } catch (e) {
-    // Falls back to defaults if called in static build context or other scenarios
+  } catch {
+    // Falls back to defaults during build or non-request execution
   }
-
 
   const cookieStore = await cookies();
 
   return createServerClient(url, anonKey, {
     cookies: {
-      getAll() { return cookieStore.getAll(); },
+      getAll() {
+        return cookieStore.getAll();
+      },
       setAll(cookiesToSet) {
         try {
           cookiesToSet.forEach(({ name, value, options }) =>
@@ -46,44 +47,69 @@ export async function createClient() {
   });
 }
 
-/**
- * Đảm bảo thông tin user tồn tại trong bảng public.users để không bị lỗi khóa ngoại khi tạo lớp
- */
-export async function ensureUserProfileExists(supabaseServer: any, user: any) {
+export function extractGoogleUserMetadata(user: User): {
+  fullName: string;
+  avatar: string | null;
+} {
+  const meta = (user.user_metadata || {}) as Record<string, unknown>;
+  const rawName = String(meta.full_name || meta.name || '').trim();
+  const rawAvatar = String(meta.avatar_url || meta.picture || '').trim();
+  return {
+    fullName: rawName || user.email?.split('@')[0] || 'User',
+    avatar: rawAvatar || null,
+  };
+}
+
+export async function ensureUserProfileExists(
+  supabaseServer: Awaited<ReturnType<typeof createClient>>,
+  user: User | null
+) {
   if (!user) return;
   try {
+    const { fullName, avatar } = extractGoogleUserMetadata(user);
     const { data: profile, error } = await supabaseServer
       .from('users')
-      .select('id')
+      .select('id, full_name, avatar')
       .eq('id', user.id)
       .maybeSingle();
 
     if (!profile && !error) {
-      console.log(`[auth-sync] Profile for user ${user.id} not found in public.users. Creating it dynamically...`);
-      const fullName = user.user_metadata?.full_name || user.email?.split('@')[0] || 'User';
-      const { error: insertError } = await supabaseServer
-        .from('users')
-        .insert({
-          id: user.id,
-          email: user.email,
-          full_name: fullName
-        });
+      const { error: insertError } = await supabaseServer.from('users').insert({
+        id: user.id,
+        email: user.email,
+        full_name: fullName,
+        avatar,
+      });
       if (insertError) {
-        console.error("[auth-sync] Lỗi tự động tạo profile trong public.users:", insertError);
+        console.error('[auth-sync] Lỗi tự động tạo profile:', insertError);
+      }
+      return;
+    }
+
+    if (profile) {
+      const emailPrefix = user.email?.split('@')[0] || '';
+      const updates: Record<string, unknown> = {};
+      if (!profile.avatar && avatar) updates.avatar = avatar;
+      if (
+        (!profile.full_name || profile.full_name === emailPrefix || profile.full_name === 'User') &&
+        fullName &&
+        fullName !== emailPrefix
+      ) {
+        updates.full_name = fullName;
+      }
+      if (Object.keys(updates).length > 0) {
+        await supabaseServer.from('users').update(updates).eq('id', user.id);
       }
     }
   } catch (err) {
-    console.error("[auth-sync] Không thể kiểm tra hoặc tạo profile người dùng:", err);
+    console.error('[auth-sync] Không thể đồng bộ profile người dùng:', err);
   }
 }
 
-/**
- * Hàm lấy userId đã được xác thực và đảm bảo profile của họ tồn tại trong public.users
- */
 export async function getAuthenticatedUserId() {
   const supabaseServer = await createClient();
-  const { data: { user } } = await supabaseServer.auth.getUser();
-  if (!user) return null;
-
-  return user.id;
+  const {
+    data: { user },
+  } = await supabaseServer.auth.getUser();
+  return user?.id || null;
 }

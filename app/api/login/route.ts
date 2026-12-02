@@ -1,7 +1,11 @@
 import { NextResponse } from 'next/server';
-import { createClient } from '@/lib/server'; 
+import { createClient } from '@/lib/server';
+import { getDayOfWeekFromDateStr, getTodayDateStr, parseDateParts } from '@/lib/payroll';
 
-async function seedDemoUserDataIfNeeded(supabaseServer: any, userId: string) {
+async function seedDemoUserDataIfNeeded(
+  supabaseServer: Awaited<ReturnType<typeof createClient>>,
+  userId: string
+) {
   try {
     const { data: existingClasses } = await supabaseServer
       .from('classes')
@@ -13,64 +17,125 @@ async function seedDemoUserDataIfNeeded(supabaseServer: any, userId: string) {
       return;
     }
 
-    const { data: cls1 } = await supabaseServer.from('classes').insert({
-      user_id: userId,
-      name: 'Tiếng Anh Giao Tiếp K12',
-      short_name: 'TAGT',
-      rate_per_session: 220000,
-      type: 'FIXED'
-    }).select().single();
+    const todayStr = getTodayDateStr();
+    const { year, month } = parseDateParts(todayStr);
 
-    const { data: cls2 } = await supabaseServer.from('classes').insert({
-      user_id: userId,
-      name: 'IELTS Master 6.5+',
-      short_name: 'IELTS',
-      rate_per_session: 250000,
-      type: 'FIXED'
-    }).select().single();
+    const { data: cls1 } = await supabaseServer
+      .from('classes')
+      .insert({
+        user_id: userId,
+        name: 'Tiếng Anh Giao Tiếp K12',
+        short_name: 'TAGT',
+        type: 'FIXED',
+      })
+      .select()
+      .single();
 
-    const { data: cls3 } = await supabaseServer.from('classes').insert({
-      user_id: userId,
-      name: 'Phụ đạo Luyện Đề Cuối Tuần',
-      short_name: 'PDLT',
-      rate_per_session: 200000,
-      type: 'EXTRA'
-    }).select().single();
+    const { data: cls2 } = await supabaseServer
+      .from('classes')
+      .insert({
+        user_id: userId,
+        name: 'IELTS Master 6.5+',
+        short_name: 'IELTS',
+        type: 'FIXED',
+      })
+      .select()
+      .single();
+
+    const { data: cls3 } = await supabaseServer
+      .from('classes')
+      .insert({
+        user_id: userId,
+        name: 'Phụ đạo Luyện Đề Cuối Tuần',
+        short_name: 'PDLT',
+        type: 'EXTRA',
+      })
+      .select()
+      .single();
 
     if (cls1?.id) {
+      await supabaseServer.from('class_rates').insert({
+        class_id: cls1.id,
+        rate_per_session: 220000,
+        valid_from: `${year}-01-01`,
+        valid_to: null,
+      });
       await supabaseServer.from('class_schedules').insert([
-        { class_id: cls1.id, day_of_week: 1, start_time: '17:30:00', end_time: '19:30:00', valid_from: '2026-01-01' },
-        { class_id: cls1.id, day_of_week: 3, start_time: '17:30:00', end_time: '19:30:00', valid_from: '2026-01-01' }
+        { class_id: cls1.id, day_of_week: 1, start_time: '17:30:00', end_time: '19:30:00', valid_from: `${year}-01-01`, valid_to: null },
+        { class_id: cls1.id, day_of_week: 3, start_time: '17:30:00', end_time: '19:30:00', valid_from: `${year}-01-01`, valid_to: null },
       ]);
     }
 
     if (cls2?.id) {
+      await supabaseServer.from('class_rates').insert({
+        class_id: cls2.id,
+        rate_per_session: 250000,
+        valid_from: `${year}-01-01`,
+        valid_to: null,
+      });
       await supabaseServer.from('class_schedules').insert([
-        { class_id: cls2.id, day_of_week: 2, start_time: '19:30:00', end_time: '21:30:00', valid_from: '2026-01-01' },
-        { class_id: cls2.id, day_of_week: 5, start_time: '19:30:00', end_time: '21:30:00', valid_from: '2026-01-01' }
+        { class_id: cls2.id, day_of_week: 2, start_time: '19:30:00', end_time: '21:30:00', valid_from: `${year}-01-01`, valid_to: null },
+        { class_id: cls2.id, day_of_week: 5, start_time: '19:30:00', end_time: '21:30:00', valid_from: `${year}-01-01`, valid_to: null },
       ]);
     }
 
     if (cls3?.id) {
+      await supabaseServer.from('class_rates').insert({
+        class_id: cls3.id,
+        rate_per_session: 200000,
+        valid_from: todayStr,
+        valid_to: null,
+      });
       await supabaseServer.from('class_schedules').insert([
-        { class_id: cls3.id, day_of_week: 0, start_time: '09:00:00', end_time: '11:00:00', valid_from: '2026-01-01' }
+        {
+          class_id: cls3.id,
+          day_of_week: getDayOfWeekFromDateStr(todayStr),
+          start_time: '09:00:00',
+          end_time: '11:00:00',
+          valid_from: todayStr,
+          valid_to: todayStr,
+        },
       ]);
     }
 
-    const currentYearMonth = `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, '0')}`;
-    await supabaseServer.from('users').update({
-      full_name: 'Trợ Giảng Mẫu (Demo Candidate)',
-      bank_brand: 'MBBank',
-      bank_number: '999988886666',
-      bank_owner: 'TRO GIANG DEMO',
-      bank_branch: 'Hà Nội',
-      extra_incomes: {
-        [currentYearMonth]: [
-          { label: 'Thưởng chuyên cần tháng ' + (new Date().getMonth() + 1), amount: 300000 },
-          { label: 'Trợ cấp soạn đề thi', amount: 200000 }
-        ]
-      }
-    }).eq('id', userId);
+    await supabaseServer
+      .from('users')
+      .update({
+        full_name: 'Trợ Giảng Mẫu (Demo Candidate)',
+        bank_brand: 'MBBank',
+        bank_number: '999988886666',
+        bank_owner: 'TRO GIANG DEMO',
+      })
+      .eq('id', userId);
+
+    const { data: existingExtra } = await supabaseServer
+      .from('extra_incomes')
+      .select('id')
+      .eq('user_id', userId)
+      .eq('year', year)
+      .eq('month', month)
+      .limit(1);
+
+    if (!existingExtra || existingExtra.length === 0) {
+      await supabaseServer.from('extra_incomes').insert([
+        {
+          user_id: userId,
+          year,
+          month,
+          name: `Thưởng chuyên cần tháng ${month}`,
+          amount: 300000,
+          status: 'ACTIVE',
+        },
+        {
+          user_id: userId,
+          year,
+          month,
+          name: 'Trợ cấp soạn đề thi',
+          amount: 200000,
+          status: 'ACTIVE',
+        },
+      ]);
+    }
   } catch (err) {
     console.error('Lỗi khi auto-seed dữ liệu demo:', err);
   }
@@ -92,6 +157,13 @@ export async function POST(request: Request) {
     let targetEmail = (email || '').trim().toLowerCase();
     const isAdminMode = targetEmail === 'admin' || targetEmail === 'admin@speanut.com' || targetEmail === '111111@speanut.com';
     const isDemoMode = targetEmail === 'demo' || targetEmail === 'user' || targetEmail === 'demo@speanut.com' || targetEmail === 'user@speanut.com';
+
+    if (!isAdminMode && !isDemoMode) {
+      return NextResponse.json(
+        { error: 'Hệ thống chỉ hỗ trợ đăng nhập bằng tài khoản Google.' },
+        { status: 403 }
+      );
+    }
 
     let targetPassword = password;
     if (isAdminMode) {
@@ -161,7 +233,6 @@ export async function POST(request: Request) {
             bank_brand: 'MBBank',
             bank_number: '999988886666',
             bank_owner: 'TRO GIANG DEMO',
-            bank_branch: 'Hà Nội'
           }
         ]);
 
@@ -197,7 +268,7 @@ export async function POST(request: Request) {
       await seedDemoUserDataIfNeeded(supabaseServer, data.user.id);
     }
 
-    const redirectUrl = isAdminMode ? '/admin' : '/';
+    const redirectUrl = isAdminMode ? '/admin' : '/dashboard';
 
     return NextResponse.json({
       success: true,
@@ -206,10 +277,10 @@ export async function POST(request: Request) {
       role: isAdminMode ? 'admin' : 'user'
     }, { status: 200 });
 
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error("Lỗi hệ thống tại API Login:", err);
     return NextResponse.json(
-      { error: err.message || 'Lỗi hệ thống khi đăng nhập.' },
+      { error: err instanceof Error ? err.message : 'Lỗi hệ thống khi đăng nhập.' },
       { status: 500 }
     );
   }
