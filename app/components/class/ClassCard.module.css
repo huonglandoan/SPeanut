@@ -15,10 +15,16 @@
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
 }
 
-.classItemCardMini:hover {
-  box-shadow: 0 4px 18px rgba(99, 102, 241, 0.15);
-  border-color: var(--primary, #6366f1);
-  transform: translateY(-1px);
+@media (hover: hover) {
+  .classItemCardMini:hover {
+    box-shadow: 0 4px 18px rgba(99, 102, 241, 0.15);
+    border-color: var(--primary, #6366f1);
+    transform: translateY(-1px);
+  }
+}
+
+.classItemCardClickable:active {
+  transform: scale(0.985);
 }
 
 @media (min-width: 768px) {
@@ -174,10 +180,16 @@
   flex-shrink: 0;
 }
 
-.settingsIconBtn:hover {
-  border-color: var(--primary, #735bf2);
-  color: var(--primary, #735bf2);
-  background: rgba(115, 91, 242, 0.08);
+@media (hover: hover) {
+  .settingsIconBtn:hover {
+    border-color: var(--primary, #735bf2);
+    color: var(--primary, #735bf2);
+    background: rgba(115, 91, 242, 0.08);
+  }
+}
+
+.settingsIconBtn:active {
+  transform: scale(0.94);
 }
 
 @media (max-width: 480px) {

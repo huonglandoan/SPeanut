@@ -26,12 +26,12 @@
 /* Tác động vào ô nhập liệu */
 .fieldInput {
   width: 100%;
-  padding: 14px 24px;        
-  border-radius: 9999px;     
+  padding: 14px 20px;
+  border-radius: 9999px;
   border: 1.5px solid var(--border);
   background-color: var(--bg-input);
   color: var(--text-title);
-  font-size: 0.95rem;
+  font-size: 16px;
   outline: none;
   box-sizing: border-box;
 }

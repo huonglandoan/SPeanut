@@ -19,8 +19,6 @@ export async function GET() {
       return NextResponse.json({ error: 'Chưa đăng nhập.' }, { status: 401 });
     }
 
-    await ensureUserProfileExists(supabaseServer, user);
-
     const { data, error } = await supabaseServer
       .from('users')
       .select(PROFILE_SELECT)
@@ -34,10 +32,25 @@ export async function GET() {
       );
     }
 
+    const { fullName, avatar } = extractGoogleUserMetadata(user);
+
     if (!data) {
-      const { fullName, avatar } = extractGoogleUserMetadata(user);
+      const { data: inserted } = await supabaseServer
+        .from('users')
+        .upsert(
+          {
+            id: user.id,
+            email: user.email,
+            full_name: fullName,
+            avatar,
+          },
+          { onConflict: 'id' }
+        )
+        .select(PROFILE_SELECT)
+        .maybeSingle();
+
       return NextResponse.json(
-        {
+        inserted || {
           id: user.id,
           email: user.email,
           full_name: fullName,
@@ -49,6 +62,28 @@ export async function GET() {
         },
         { status: 200 }
       );
+    }
+
+    // Chỉ cập nhật bổ sung avatar/tên Google khi hồ sơ hiện tại còn thiếu.
+    const emailPrefix = user.email?.split('@')[0] || '';
+    const backfill: Record<string, unknown> = {};
+    if (!data.avatar && avatar) backfill.avatar = avatar;
+    if (
+      (!data.full_name || data.full_name === emailPrefix || data.full_name === 'User') &&
+      fullName &&
+      fullName !== emailPrefix
+    ) {
+      backfill.full_name = fullName;
+    }
+
+    if (Object.keys(backfill).length > 0) {
+      const { data: updated } = await supabaseServer
+        .from('users')
+        .update(backfill)
+        .eq('id', user.id)
+        .select(PROFILE_SELECT)
+        .maybeSingle();
+      return NextResponse.json(updated || { ...data, ...backfill }, { status: 200 });
     }
 
     return NextResponse.json(data, { status: 200 });

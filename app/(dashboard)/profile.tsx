@@ -1,19 +1,21 @@
 // app/(dashboard)/profile.tsx
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Edit3, HelpCircle, LogOut } from 'lucide-react';
+import { CheckCircle2, Download, Edit3, HelpCircle, LogOut, Monitor, Smartphone } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { sanitizeBankNumber, sanitizeBankOwner } from '@/lib/vietqr';
-import { fetchProfile, updateProfile } from '../services/profile';
+import { updateProfile } from '../services/profile';
 import profileStyles from '../styles/Profile.module.css';
 import { PeanutLoader } from '../components/Loader';
 import { GuideModal } from '../components/guide/GuideModal';
 import { useAppData } from '../components/AppDataContext';
 import ProfileEditModal from '../components/profile/ProfileEditModal';
 import ProfileIncomeChart from '../components/profile/ProfileIncomeChart';
+import { PwaInstallModal } from '../components/pwa/PwaInstallBanner';
+import { useDeviceEnvironment } from '../components/pwa/useDeviceEnvironment';
 
 interface ProfileViewProps {
   activeNav: number;
@@ -21,7 +23,10 @@ interface ProfileViewProps {
 
 export default function ProfileView({ activeNav }: ProfileViewProps) {
   const {
+    profile,
+    profileLoading,
     setProfile,
+    refreshProfile,
     calendarBundle,
     calendarLoading,
     refreshCalendar,
@@ -39,49 +44,38 @@ export default function ProfileView({ activeNav }: ProfileViewProps) {
   const [qrCode, setQrCode] = useState('/default_qr.png');
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [showToast, setShowToast] = useState(false);
-  const [profileLoading, setProfileLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [toastMessage, setToastMessage] = useState('');
-  const [canEdit, setCanEdit] = useState(false);
   const [isGuideModalOpen, setIsGuideModalOpen] = useState(false);
+  const [isPwaModalOpen, setIsPwaModalOpen] = useState(false);
 
-  const profileCacheRef = useRef<{ loaded: boolean }>({ loaded: false });
+  const { ready: envReady, isStandalone, isMobile, canPromptInstall, modeLabel, promptInstall } =
+    useDeviceEnvironment();
 
   useEffect(() => {
     if (activeNav !== 3) return;
     refreshCalendar();
     refreshExtraIncomes();
-  }, [activeNav, refreshCalendar, refreshExtraIncomes]);
-
-  useEffect(() => {
-    if (activeNav !== 3 || profileCacheRef.current.loaded) return;
-    let cancelled = false;
-
-    async function loadProfileData() {
-      try {
-        const data = await fetchProfile();
-        if (cancelled) return;
-        setAvatar(data.avatar || '/avatar.png');
-        setFullName(data.full_name || '');
-        setEmail(data.email || '');
-        setBankBrand(data.bank_brand || '');
-        setBankNumber(data.bank_number || '');
-        setBankOwner(data.bank_owner || '');
-        setQrCode(data.qr_code || '/default_qr.png');
-        setCanEdit(!!data.email);
-        profileCacheRef.current.loaded = true;
-      } catch (e) {
-        console.error('Lỗi tải thông tin cá nhân từ server:', e);
-      } finally {
-        if (!cancelled) setProfileLoading(false);
-      }
+    if (!profile) {
+      void refreshProfile();
     }
+  }, [activeNav, profile, refreshCalendar, refreshExtraIncomes, refreshProfile]);
 
-    loadProfileData();
-    return () => {
-      cancelled = true;
-    };
-  }, [activeNav]);
+  const displayAvatar = profile?.avatar || '/avatar.png';
+  const displayName = profile?.full_name || 'Gia sư SPeanut';
+  const displayEmail = profile?.email || '---';
+  const canEdit = Boolean(profile?.email);
+
+  const handleOpenEditModal = () => {
+    setAvatar(profile?.avatar || '/avatar.png');
+    setFullName(profile?.full_name || '');
+    setEmail(profile?.email || '');
+    setBankBrand(profile?.bank_brand || '');
+    setBankNumber(profile?.bank_number || '');
+    setBankOwner(profile?.bank_owner || '');
+    setQrCode(profile?.qr_code || '/default_qr.png');
+    setIsEditModalOpen(true);
+  };
 
   const showToastMsg = (msg: string) => {
     setToastMessage(msg);
@@ -103,7 +97,7 @@ export default function ProfileView({ activeNav }: ProfileViewProps) {
     }
 
     try {
-      await updateProfile({
+      const freshData = await updateProfile({
         full_name: fullName.trim() || cleanBankOwner,
         avatar,
         bank_brand: bankBrand,
@@ -111,15 +105,7 @@ export default function ProfileView({ activeNav }: ProfileViewProps) {
         bank_owner: cleanBankOwner,
         qr_code: qrCode,
       });
-      const freshData = await fetchProfile();
       setProfile(freshData);
-      setAvatar(freshData.avatar || '/avatar.png');
-      setFullName(freshData.full_name || '');
-      setEmail(freshData.email || '');
-      setBankBrand(freshData.bank_brand || '');
-      setBankNumber(freshData.bank_number || '');
-      setBankOwner(freshData.bank_owner || '');
-      setQrCode(freshData.qr_code || '/default_qr.png');
       setIsEditModalOpen(false);
       showToastMsg('Đã lưu thay đổi thành công!');
     } catch (err) {
@@ -128,6 +114,18 @@ export default function ProfileView({ activeNav }: ProfileViewProps) {
     } finally {
       setSaving(false);
     }
+  };
+
+  const handleInstallAppClick = async () => {
+    if (canPromptInstall) {
+      const outcome = await promptInstall();
+      if (outcome === 'accepted') {
+        showToastMsg('Đã cài SPeanut ra màn hình chính!');
+        return;
+      }
+      if (outcome === 'dismissed') return;
+    }
+    setIsPwaModalOpen(true);
   };
 
   const handleSignOut = async () => {
@@ -146,7 +144,7 @@ export default function ProfileView({ activeNav }: ProfileViewProps) {
 
   return (
     <div className={profileStyles.profileWrapper}>
-      {profileLoading ? (
+      {profileLoading && !profile ? (
         <div
           className={profileStyles.profileCard}
           style={{ minHeight: '220px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
@@ -160,7 +158,7 @@ export default function ProfileView({ activeNav }: ProfileViewProps) {
               <button
                 type="button"
                 className={profileStyles.editBtn}
-                onClick={() => setIsEditModalOpen(true)}
+                onClick={handleOpenEditModal}
                 title="Chỉnh sửa thông tin"
                 aria-label="Chỉnh sửa thông tin cá nhân"
               >
@@ -172,7 +170,7 @@ export default function ProfileView({ activeNav }: ProfileViewProps) {
               <div className={profileStyles.avatarContainer}>
                 <div
                   style={
-                    avatar === '/avatar.png'
+                    displayAvatar === '/avatar.png'
                       ? {
                           position: 'relative',
                           width: '100%',
@@ -185,28 +183,47 @@ export default function ProfileView({ activeNav }: ProfileViewProps) {
                   }
                 >
                   <Image
-                    src={avatar}
+                    src={displayAvatar}
                     alt="Avatar"
                     unoptimized
                     fill
                     style={
-                      avatar === '/avatar.png'
+                      displayAvatar === '/avatar.png'
                         ? { objectFit: 'contain', padding: '8px' }
                         : { objectFit: 'cover' }
                     }
-                    className={avatar === '/avatar.png' ? '' : profileStyles.avatarImage}
+                    className={displayAvatar === '/avatar.png' ? '' : profileStyles.avatarImage}
                   />
                 </div>
               </div>
 
               <div className={profileStyles.profileIdentity}>
-                <h2 className={profileStyles.displayName}>{fullName || 'Gia sư SPeanut'}</h2>
-                <p className={profileStyles.emailText}>{email || '---'}</p>
-                <span className={profileStyles.roleBadge}>
-                  {email === 'admin@speanut.com' || email === '111111@speanut.com'
-                    ? 'Admin'
-                    : 'Gia sư / Trợ giảng'}
-                </span>
+                <h2 className={profileStyles.displayName}>{displayName}</h2>
+                <p className={profileStyles.emailText}>{displayEmail}</p>
+                <div className={profileStyles.badgeRow}>
+                  <span className={profileStyles.roleBadge}>
+                    {displayEmail === 'admin@speanut.com' || displayEmail === '111111@speanut.com'
+                      ? 'Admin'
+                      : 'Gia sư / Trợ giảng'}
+                  </span>
+                  {envReady && (
+                    <span
+                      className={`${profileStyles.deviceBadge} ${
+                        isStandalone ? profileStyles.deviceBadgeApp : ''
+                      }`}
+                      title={`Thiết bị hiện tại: ${modeLabel}`}
+                    >
+                      {isStandalone ? (
+                        <CheckCircle2 size={11} />
+                      ) : isMobile ? (
+                        <Smartphone size={11} />
+                      ) : (
+                        <Monitor size={11} />
+                      )}
+                      {modeLabel}
+                    </span>
+                  )}
+                </div>
               </div>
             </div>
           </div>
@@ -218,6 +235,26 @@ export default function ProfileView({ activeNav }: ProfileViewProps) {
           />
 
           <div className={profileStyles.actionsCard}>
+            {envReady && !isStandalone && (
+              <button
+                type="button"
+                onClick={handleInstallAppClick}
+                className={profileStyles.installAppBtn}
+              >
+                <Download size={18} />
+                {canPromptInstall
+                  ? 'Cài SPeanut ra màn hình chính'
+                  : 'Hướng dẫn cài SPeanut như App'}
+              </button>
+            )}
+
+            {envReady && isStandalone && (
+              <div className={profileStyles.appActiveBanner}>
+                <CheckCircle2 size={17} />
+                <span>Đang dùng SPeanut ở chế độ Ứng dụng ({modeLabel})</span>
+              </div>
+            )}
+
             <button
               type="button"
               onClick={() => setIsGuideModalOpen(true)}
@@ -291,6 +328,11 @@ export default function ProfileView({ activeNav }: ProfileViewProps) {
           <GuideModal
             isOpen={isGuideModalOpen}
             onClose={() => setIsGuideModalOpen(false)}
+          />
+
+          <PwaInstallModal
+            isOpen={isPwaModalOpen}
+            onClose={() => setIsPwaModalOpen(false)}
           />
         </>
       )}

@@ -86,10 +86,12 @@
   transition: all 0.2s ease;
 }
 
-.iconBtn:hover {
-  background-color: var(--muted);
-  color: var(--text-title);
-  transform: scale(1.08);
+@media (hover: hover) {
+  .iconBtn:hover {
+    background-color: var(--muted);
+    color: var(--text-title);
+    transform: scale(1.08);
+  }
 }
 
 .closeBtn {
@@ -105,10 +107,12 @@
   transition: all 0.2s ease;
 }
 
-.closeBtn:hover {
-  background-color: rgba(239, 68, 68, 0.1);
-  color: var(--red);
-  transform: rotate(90deg);
+@media (hover: hover) {
+  .closeBtn:hover {
+    background-color: rgba(239, 68, 68, 0.1);
+    color: var(--red);
+    transform: rotate(90deg);
+  }
 }
 
 /* Body Contents */
@@ -153,7 +157,7 @@
   border: 1.5px solid var(--border);
   background-color: var(--bg-input);
   color: var(--text-title);
-  font-size: 14px;
+  font-size: 16px;
   transition: border-color 0.2s ease;
 }
 
@@ -204,11 +208,22 @@
   overflow-wrap: anywhere;
 }
 
-@media (max-width: 480px) {
-  .modal {
-    max-height: 88dvh;
-    border-radius: 20px;
+@media (max-width: 640px) {
+  .overlay {
+    align-items: flex-end;
+    padding: 0;
   }
+
+  .modal {
+    max-width: 100%;
+    max-height: 90dvh;
+    border-radius: 24px 24px 0 0;
+  }
+
+  .chatInputRow {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
   .messageBubble {
     max-width: 92%;
     padding: 10px 14px;
@@ -241,7 +256,7 @@
   border: 1.5px solid var(--border);
   background-color: var(--bg-input);
   color: var(--text-title);
-  font-size: 14px;
+  font-size: 16px;
   transition: border-color 0.2s ease;
 }
 
@@ -265,9 +280,15 @@
   flex-shrink: 0;
 }
 
-.sendBtn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(115, 91, 242, 0.3);
+@media (hover: hover) {
+  .sendBtn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(115, 91, 242, 0.3);
+  }
+}
+
+.sendBtn:active:not(:disabled) {
+  transform: scale(0.94);
 }
 
 .sendBtn:disabled {

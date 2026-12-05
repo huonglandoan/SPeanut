@@ -50,9 +50,15 @@
   padding: 0;
 }
 
-.iconBtn:hover {
-  background-color: var(--bg-app);
-  transform: scale(1.05);
+@media (hover: hover) {
+  .iconBtn:hover {
+    background-color: var(--bg-app);
+    transform: scale(1.05);
+  }
+}
+
+.iconBtn:active {
+  transform: scale(0.93);
 }
 
 .iconBtn svg {
@@ -75,8 +81,21 @@
   transition: transform 0.25s ease;
 }
 
-.balanceCard:hover {
-  transform: translateY(-2px);
+@media (hover: hover) {
+  .balanceCard:hover {
+    transform: translateY(-2px);
+  }
+}
+
+@media (max-width: 480px) {
+  .balanceCard {
+    padding: 20px;
+    border-radius: 20px;
+  }
+
+  .balanceAmount {
+    font-size: 28px;
+  }
 }
 
 .balanceHeader {
@@ -190,8 +209,10 @@
   transition: transform 0.2s ease;
 }
 
-.exportCard:hover {
-  transform: translateY(-1px);
+@media (hover: hover) {
+  .exportCard:hover {
+    transform: translateY(-1px);
+  }
 }
 
 :global(.dark) .exportCard {
@@ -201,9 +222,9 @@
 .exportCardLeft {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 14px;
   flex: 1;
-  min-width: 250px;
+  min-width: 0;
 }
 
 .exportCardIcon {
@@ -249,11 +270,13 @@
   transition: all 0.2s ease;
 }
 
-.exportBtn:hover {
-  background-color: #5b43d6;
-  transform: translateY(-1px);
+@media (hover: hover) {
+  .exportBtn:hover {
+    background-color: #5b43d6;
+    transform: translateY(-1px);
+  }
 }
 
 .exportBtn:active {
-  transform: translateY(0);
+  transform: scale(0.97);
 }

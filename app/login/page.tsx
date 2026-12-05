@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import styles from '../styles/Login.module.css';
 
@@ -46,6 +47,10 @@ interface GoogleIdentityWindow extends Window {
 const DEFAULT_GOOGLE_CLIENT_ID =
   '490251554328-71bb9ku77s4vp5eg58mk1t4m72ocpfn2.apps.googleusercontent.com';
 
+function resolveRedirectPath(email?: string | null): '/admin' | '/dashboard' {
+  return email === 'admin@speanut.com' || email === '111111@speanut.com' ? '/admin' : '/dashboard';
+}
+
 async function createNoncePair(): Promise<{ rawNonce?: string; hashedNonce?: string }> {
   if (typeof window === 'undefined' || !window.crypto?.getRandomValues || !window.crypto?.subtle) {
     return {};
@@ -84,6 +89,7 @@ function getInitialLoginParams(): {
 }
 
 export default function LoginPage() {
+  const router = useRouter();
   const [initial] = useState(getInitialLoginParams);
   const [loading, setLoading] = useState(Boolean(initial.demoRole));
   const [gisStatus, setGisStatus] = useState<'loading' | 'ready' | 'error'>('loading');
@@ -92,9 +98,40 @@ export default function LoginPage() {
   const [success, setSuccess] = useState<string | null>(null);
   const googleBtnRef = useRef<HTMLDivElement | null>(null);
 
+  // Prefetch sẵn Dashboard & chuyển thẳng vào app nếu phiên đăng nhập vẫn còn hiệu lực.
+  useEffect(() => {
+    router.prefetch('/dashboard');
+    if (initial.demoRole === 'admin') {
+      router.prefetch('/admin');
+    }
+
+    if (initial.demoRole || initial.error) return;
+    let active = true;
+
+    supabase.auth
+      .getSession()
+      .then(
+        ({
+          data: { session },
+        }: {
+          data: { session: { user?: { email?: string | null } } | null };
+        }) => {
+          if (!active || !session?.user) return;
+          router.replace(resolveRedirectPath(session.user.email));
+        }
+      )
+      .catch(() => {});
+
+    return () => {
+      active = false;
+    };
+  }, [initial.demoRole, initial.error, router]);
+
   useEffect(() => {
     let active = true;
     const gw = window as GoogleIdentityWindow;
+    // Khởi tạo sẵn cặp nonce song song với việc tải script GIS để tiết kiệm độ trễ.
+    const noncePromise = createNoncePair();
 
     const initAndRender = async () => {
       const googleId = gw.google?.accounts?.id;
@@ -106,7 +143,7 @@ export default function LoginPage() {
         process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ||
         DEFAULT_GOOGLE_CLIENT_ID;
 
-      const { rawNonce, hashedNonce } = await createNoncePair();
+      const { rawNonce, hashedNonce } = await noncePromise;
       if (!active || !googleBtnRef.current) return;
 
       googleId.initialize({
@@ -123,7 +160,7 @@ export default function LoginPage() {
             return;
           }
           setError(null);
-          setSuccess(null);
+          setSuccess('Đang xác thực tài khoản...');
           setLoading(true);
           try {
             const { data, error: idTokenErr } = await supabase.auth.signInWithIdToken({
@@ -133,15 +170,12 @@ export default function LoginPage() {
             });
             if (idTokenErr) throw idTokenErr;
 
-            await fetch('/api/profile', { credentials: 'same-origin' }).catch(() => null);
-            const userEmail = data?.user?.email;
-            const redirectTarget =
-              userEmail === 'admin@speanut.com' || userEmail === '111111@speanut.com'
-                ? '/admin'
-                : '/dashboard';
-            setSuccess('Đăng nhập thành công! Đang chuyển hướng...');
-            window.location.href = redirectTarget;
+            const redirectTarget = resolveRedirectPath(data?.user?.email);
+            setSuccess('Đăng nhập thành công! Đang vào SPeanut...');
+            // Chuyển trang SPA tức thì (không reload lại toàn bộ bundle, không block chờ /api/profile).
+            router.replace(redirectTarget);
           } catch (err: unknown) {
+            setSuccess(null);
             setError(err instanceof Error ? err.message : 'Lỗi đăng nhập bằng Google.');
             setLoading(false);
             setRenderTick((n) => n + 1);
@@ -185,7 +219,7 @@ export default function LoginPage() {
       script.src = 'https://accounts.google.com/gsi/client';
       script.async = true;
       script.defer = true;
-      document.body.appendChild(script);
+      document.head.appendChild(script);
     }
 
     const handleError = () => {
@@ -200,7 +234,7 @@ export default function LoginPage() {
       script?.removeEventListener('load', handleLoaded);
       script?.removeEventListener('error', handleError);
     };
-  }, [renderTick]);
+  }, [renderTick, router]);
 
   useEffect(() => {
     const role = initial.demoRole;
@@ -221,7 +255,7 @@ export default function LoginPage() {
         setSuccess(
           `Đang chuyển hướng sang ${targetRole === 'admin' ? 'Quản Trị Viên' : 'SPeanut'}...`
         );
-        window.location.href = data.redirectUrl || (targetRole === 'admin' ? '/admin' : '/dashboard');
+        router.replace(data.redirectUrl || (targetRole === 'admin' ? '/admin' : '/dashboard'));
       } catch (err: unknown) {
         if (!active) return;
         setError(err instanceof Error ? err.message : 'Lỗi đăng nhập.');
@@ -233,7 +267,7 @@ export default function LoginPage() {
     return () => {
       active = false;
     };
-  }, [initial.demoRole]);
+  }, [initial.demoRole, router]);
 
   const handleToggleTheme = (mode: 'light' | 'dark') => {
     if (mode === 'dark') {

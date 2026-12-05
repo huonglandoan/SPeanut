@@ -35,8 +35,8 @@
   border-radius: 12px;
   background-color: var(--bg-input);
   color: var(--text-title);
-  font-size: 14px;
-  transition: all 0.2s ease;
+  font-size: 16px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .inputField:focus {
@@ -97,12 +97,14 @@
   margin-top: 8px;
 }
 
-.saveBtn:hover {
-  background-color: #5b43d6;
-  transform: translateY(-1px);
-  box-shadow: 0 6px 20px rgba(115, 91, 242, 0.35);
+@media (hover: hover) {
+  .saveBtn:hover {
+    background-color: #5b43d6;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(115, 91, 242, 0.35);
+  }
 }
 
 .saveBtn:active {
-  transform: translateY(0);
+  transform: scale(0.98);
 }

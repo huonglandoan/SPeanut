@@ -1,0 +1,289 @@
+/* app/components/pwa/PwaInstall.module.css */
+
+.banner {
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto 12px;
+  background: linear-gradient(135deg, rgba(115, 91, 242, 0.12), rgba(99, 102, 241, 0.06));
+  border: 1px solid rgba(115, 91, 242, 0.28);
+  border-radius: 16px;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 4px 14px rgba(115, 91, 242, 0.08);
+}
+
+:global(html.dark) .banner {
+  background: linear-gradient(135deg, rgba(115, 91, 242, 0.2), rgba(30, 27, 75, 0.45));
+  border-color: rgba(115, 91, 242, 0.4);
+}
+
+.bannerIcon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  flex-shrink: 0;
+  object-fit: cover;
+  box-shadow: 0 2px 8px rgba(115, 91, 242, 0.22);
+}
+
+.bannerBody {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.bannerTitle {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text-title);
+  line-height: 1.25;
+}
+
+.bannerDesc {
+  font-size: 11.5px;
+  color: var(--muted-foreground);
+  line-height: 1.3;
+}
+
+.bannerActions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.installBtn {
+  background-color: var(--primary, #735bf2);
+  color: #ffffff;
+  border: none;
+  border-radius: 9999px;
+  padding: 7px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.installBtn:active {
+  transform: scale(0.95);
+}
+
+.dismissBtn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  color: var(--muted-foreground);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+}
+
+.dismissBtn:active {
+  background: rgba(0, 0, 0, 0.08);
+}
+
+/* ── Bottom Sheet / Modal Hướng dẫn cài PWA ──────────────────────── */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1400;
+  background-color: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0;
+  animation: pwaFadeIn 0.18s ease-out;
+}
+
+@media (min-width: 641px) {
+  .overlay {
+    align-items: center;
+    padding: 16px;
+  }
+}
+
+.sheet {
+  width: 100%;
+  max-width: 460px;
+  max-height: 88dvh;
+  overflow-y: auto;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 24px 24px 0 0;
+  padding: 12px 20px calc(24px + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 -10px 36px rgba(0, 0, 0, 0.18);
+  animation: pwaSlideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+@media (min-width: 641px) {
+  .sheet {
+    border-radius: 24px;
+    padding: 22px 24px 24px;
+    box-shadow: 0 24px 48px rgba(0, 0, 0, 0.22);
+  }
+}
+
+.grabHandle {
+  width: 38px;
+  height: 4px;
+  border-radius: 9999px;
+  background-color: var(--border);
+  margin: 0 auto 2px;
+}
+
+@media (min-width: 641px) {
+  .grabHandle {
+    display: none;
+  }
+}
+
+.sheetHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sheetTitleWrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sheetTitle {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--text-title);
+}
+
+.sheetSubtitle {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  color: var(--muted-foreground);
+}
+
+.closeBtn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--bg-app);
+  color: var(--text-main);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.stepList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stepItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background-color: var(--bg-app);
+  border: 1px solid var(--border);
+}
+
+.stepNumber {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background-color: rgba(115, 91, 242, 0.14);
+  color: var(--primary, #735bf2);
+  font-size: 12.5px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.stepText {
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--text-main);
+}
+
+.stepText strong {
+  color: var(--text-title);
+}
+
+.tipBox {
+  padding: 11px 14px;
+  border-radius: 12px;
+  background-color: rgba(115, 91, 242, 0.08);
+  border: 1px solid rgba(115, 91, 242, 0.22);
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--text-main);
+}
+
+.primaryActionBtn {
+  width: 100%;
+  padding: 13px 16px;
+  border-radius: 14px;
+  border: none;
+  background-color: var(--primary, #735bf2);
+  color: #ffffff;
+  font-size: 14.5px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.primaryActionBtn:active {
+  transform: scale(0.98);
+}
+
+@keyframes pwaFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes pwaSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

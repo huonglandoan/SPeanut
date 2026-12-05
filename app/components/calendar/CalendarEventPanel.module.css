@@ -51,11 +51,17 @@
   position: relative;
 }
 
-.eventCard:hover {
-  background-color: var(--muted);
-  transform: translateY(-2px);
-  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.1);
-  border-color: var(--primary, #735BF2);
+@media (hover: hover) {
+  .eventCard:hover {
+    background-color: var(--muted);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 22px rgba(0, 0, 0, 0.1);
+    border-color: var(--primary, #735BF2);
+  }
+}
+
+.eventCard:active {
+  transform: scale(0.985);
 }
 
 .eventCardCancelled {
@@ -65,11 +71,13 @@
   background-color: rgba(255, 59, 48, 0.02);
 }
 
-.eventCardCancelled:hover {
-  opacity: 0.85;
-  background-color: rgba(255, 59, 48, 0.05);
-  border-color: #FF3B30 !important;
-  transform: translateY(-2px);
+@media (hover: hover) {
+  .eventCardCancelled:hover {
+    opacity: 0.85;
+    background-color: rgba(255, 59, 48, 0.05);
+    border-color: #FF3B30 !important;
+    transform: translateY(-2px);
+  }
 }
 
 .cardDot {

@@ -50,8 +50,10 @@
   transition: transform 0.3s ease;
 }
 
-.avatarContainer:hover {
-  transform: scale(1.04);
+@media (hover: hover) {
+  .avatarContainer:hover {
+    transform: scale(1.04);
+  }
 }
 
 .avatarImage {
@@ -91,17 +93,48 @@
   white-space: nowrap;
 }
 
+.badgeRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 3px;
+}
+
 .roleBadge {
-  align-self: flex-start;
-  margin-top: 2px;
+  display: inline-flex;
+  align-items: center;
   font-size: 10.5px;
   font-weight: 700;
-  color: var(--primary, #735BF2);
+  color: var(--primary, #735bf2);
   background-color: rgba(115, 91, 242, 0.1);
-  padding: 2px 10px;
+  padding: 3px 10px;
   border-radius: 9999px;
   text-transform: uppercase;
   letter-spacing: 0.04em;
+}
+
+.deviceBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--muted-foreground);
+  background-color: var(--muted);
+  border: 1px solid var(--border);
+  padding: 2px 9px;
+  border-radius: 9999px;
+}
+
+.deviceBadgeApp {
+  color: #009e73;
+  background-color: rgba(0, 179, 131, 0.1);
+  border-color: rgba(0, 179, 131, 0.3);
+}
+
+:global(html.dark) .deviceBadgeApp {
+  color: #34d399;
 }
 
 .actionsCard {
@@ -124,60 +157,65 @@
 }
 
 /* ── Action Buttons ─────────────────────────────────────────────── */
-.signOutBtn {
-  width: 100%;
-  padding: 14px;
-  background-color: transparent;
-  color: #ff3b30;
-  border: 1.5px solid rgba(255, 59, 48, 0.2);
-  border-radius: 16px;
-  font-size: 15px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-}
-
-.signOutBtn:hover {
-  background-color: rgba(255, 59, 48, 0.06);
-  border-color: #ff3b30;
-  transform: translateY(-1px);
-}
-
-.signOutBtn:active {
-  transform: translateY(0);
-}
-
+.signOutBtn,
+.installAppBtn,
 .guideBtn {
   width: 100%;
   padding: 14px;
-  background-color: rgba(115, 91, 242, 0.08);
-  color: var(--primary, #735BF2);
-  border: 1.5px solid rgba(115, 91, 242, 0.2);
   border-radius: 16px;
   font-size: 15px;
   font-weight: 700;
   cursor: pointer;
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: transform 0.15s ease, background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  margin-bottom: 0;
-  margin-top: 0;
 }
 
-.guideBtn:hover {
-  background-color: rgba(115, 91, 242, 0.15);
-  border-color: var(--primary, #735BF2);
-  transform: translateY(-1px);
+.signOutBtn {
+  background-color: transparent;
+  color: #ff3b30;
+  border: 1.5px solid rgba(255, 59, 48, 0.2);
 }
 
+.installAppBtn {
+  background-color: var(--primary, #735bf2);
+  color: #ffffff;
+  border: none;
+  box-shadow: 0 6px 18px rgba(115, 91, 242, 0.26);
+}
+
+.guideBtn {
+  background-color: rgba(115, 91, 242, 0.08);
+  color: var(--primary, #735bf2);
+  border: 1.5px solid rgba(115, 91, 242, 0.2);
+}
+
+.signOutBtn:active,
+.installAppBtn:active,
 .guideBtn:active {
-  transform: translateY(0);
+  transform: scale(0.98);
+}
+
+.appActiveBanner {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background-color: rgba(0, 179, 131, 0.09);
+  border: 1px solid rgba(0, 179, 131, 0.28);
+  color: #009e73;
+  font-size: 13.5px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+:global(html.dark) .appActiveBanner {
+  color: #34d399;
+  background-color: rgba(0, 179, 131, 0.14);
 }
 
 .toast {
@@ -221,12 +259,26 @@
   border-radius: 28px;
   width: 100%;
   max-width: 480px;
-  max-height: 90vh;
+  max-height: 90dvh;
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 24px;
   position: relative;
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
-  animation: slideUp 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  animation: slideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (max-width: 640px) {
+  .modalOverlay {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .modalContent {
+    max-width: 100%;
+    border-radius: 24px 24px 0 0;
+    padding: 22px 18px calc(24px + env(safe-area-inset-bottom, 0px));
+  }
 }
 
 :global(.dark) .modalContent {
@@ -251,12 +303,6 @@
   z-index: 10;
 }
 
-.closeBtn:hover {
-  background: rgba(255, 59, 48, 0.1);
-  color: #ff3b30;
-  border-color: rgba(255, 59, 48, 0.2);
-}
-
 .editBtn {
   position: absolute;
   top: 20px;
@@ -274,11 +320,40 @@
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.editBtn:hover {
-  border-color: var(--primary, #735BF2);
-  color: var(--primary, #735BF2);
-  transform: scale(1.05);
-  box-shadow: 0 4px 12px rgba(115, 91, 242, 0.1);
+@media (hover: hover) {
+  .signOutBtn:hover {
+    background-color: rgba(255, 59, 48, 0.06);
+    border-color: #ff3b30;
+    transform: translateY(-1px);
+  }
+
+  .installAppBtn:hover {
+    opacity: 0.94;
+    transform: translateY(-1px);
+  }
+
+  .guideBtn:hover {
+    background-color: rgba(115, 91, 242, 0.15);
+    border-color: var(--primary, #735bf2);
+    transform: translateY(-1px);
+  }
+
+  .closeBtn:hover {
+    background: rgba(255, 59, 48, 0.1);
+    color: #ff3b30;
+    border-color: rgba(255, 59, 48, 0.2);
+  }
+
+  .editBtn:hover {
+    border-color: var(--primary, #735bf2);
+    color: var(--primary, #735bf2);
+    transform: scale(1.05);
+    box-shadow: 0 4px 12px rgba(115, 91, 242, 0.1);
+  }
+}
+
+.editBtn:active {
+  transform: scale(0.94);
 }
 
 @keyframes fadeIn {

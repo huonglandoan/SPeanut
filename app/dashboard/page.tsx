@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { BookOpen, Calendar, Wallet, User, Heart } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
@@ -12,21 +12,24 @@ import ProfileView from '../(dashboard)/profile';
 import { PeanutLoader } from '../components/Loader';
 import AiAssistant from '../components/AiAssistant';
 import { AppDataProvider, useAppData } from '../components/AppDataContext';
+import { PwaInstallBanner } from '../components/pwa/PwaInstallBanner';
 
 const NAV_ICONS = [BookOpen, Calendar, Wallet, User];
-const NAV_LABELS = ['Class', 'Calendar', 'Wallet', 'Profile'];
+const NAV_LABELS = ['Lớp học', 'Lịch dạy', 'Thu nhập', 'Cá nhân'];
 
 function DashboardContent() {
   const [year, setYear] = useState(() => new Date().getFullYear());
   const [month, setMonth] = useState(() => new Date().getMonth() + 1);
   const [selected, setSelected] = useState(() => new Date().getDate());
   const [activeNav, setActiveNav] = useState(1);
+  const [visitedTabs, setVisitedTabs] = useState<number[]>([1]);
   const [isAiOpen, setIsAiOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [isDemoUser, setIsDemoUser] = useState(false);
+  const scrollAreaRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
 
-  const { refreshCalendar, refreshExtraIncomes, refreshProfile } = useAppData();
+  const { refreshCalendar, refreshProfile } = useAppData();
 
   useEffect(() => {
     const checkAuth = async () => {
@@ -35,20 +38,20 @@ function DashboardContent() {
       } = await supabase.auth.getSession();
 
       if (!session) {
-        router.push('/login');
+        router.replace('/login');
       } else if (
         session.user.email === 'admin@speanut.com' ||
         session.user.email === '111111@speanut.com'
       ) {
-        router.push('/admin');
+        router.replace('/admin');
       } else {
         setIsDemoUser(
           session.user.email === 'demo@speanut.com' || session.user.email === 'user@speanut.com'
         );
         setLoading(false);
-        refreshCalendar();
-        refreshExtraIncomes();
-        refreshProfile();
+        // Chỉ ưu tiên tải Lịch + Profile ngay lúc vào app; Thu nhập phụ tải khi mở tab liên quan.
+        void refreshCalendar();
+        void refreshProfile();
       }
     };
 
@@ -59,18 +62,18 @@ function DashboardContent() {
     } = supabase.auth.onAuthStateChange(
       (event: string, session: { user?: { email?: string | null } } | null) => {
         if (event === 'SIGNED_OUT') {
-          router.push('/login');
+          router.replace('/login');
         } else if (
           session?.user?.email === 'admin@speanut.com' ||
           session?.user?.email === '111111@speanut.com'
         ) {
-          router.push('/admin');
+          router.replace('/admin');
         }
       }
     );
 
     return () => subscription.unsubscribe();
-  }, [router, refreshCalendar, refreshExtraIncomes, refreshProfile]);
+  }, [router, refreshCalendar, refreshProfile]);
 
   const handleSwitchToAdmin = async () => {
     setLoading(true);
@@ -110,6 +113,14 @@ function DashboardContent() {
       }
     }
   }, []);
+
+  const handleSelectNav = (index: number) => {
+    setActiveNav(index);
+    setVisitedTabs((prev) => (prev.includes(index) ? prev : [...prev, index]));
+    if (scrollAreaRef.current) {
+      scrollAreaRef.current.scrollTo({ top: 0, behavior: 'auto' });
+    }
+  };
 
   if (loading) {
     return <PeanutLoader text="Đang tải dữ liệu SPeanut..." fullscreen />;
@@ -153,10 +164,13 @@ function DashboardContent() {
         </div>
       </div>
 
-      <div className={styles.scrollArea}>
-        <div style={{ display: activeNav === 0 ? 'block' : 'none', width: '100%' }}>
-          <Scheduler activeNav={activeNav} />
-        </div>
+      <div ref={scrollAreaRef} className={styles.scrollArea}>
+        <PwaInstallBanner />
+        {visitedTabs.includes(0) && (
+          <div style={{ display: activeNav === 0 ? 'block' : 'none', width: '100%' }}>
+            <Scheduler activeNav={activeNav} />
+          </div>
+        )}
         <div style={{ display: activeNav === 1 ? 'block' : 'none', width: '100%' }}>
           <CalendarView
             year={year}
@@ -168,18 +182,22 @@ function DashboardContent() {
             activeNav={activeNav}
           />
         </div>
-        <div style={{ display: activeNav === 2 ? 'block' : 'none', width: '100%' }}>
-          <SalaryView
-            activeNav={activeNav}
-            year={year}
-            setYear={setYear}
-            month={month}
-            setMonth={setMonth}
-          />
-        </div>
-        <div style={{ display: activeNav === 3 ? 'block' : 'none', width: '100%' }}>
-          <ProfileView activeNav={activeNav} />
-        </div>
+        {visitedTabs.includes(2) && (
+          <div style={{ display: activeNav === 2 ? 'block' : 'none', width: '100%' }}>
+            <SalaryView
+              activeNav={activeNav}
+              year={year}
+              setYear={setYear}
+              month={month}
+              setMonth={setMonth}
+            />
+          </div>
+        )}
+        {visitedTabs.includes(3) && (
+          <div style={{ display: activeNav === 3 ? 'block' : 'none', width: '100%' }}>
+            <ProfileView activeNav={activeNav} />
+          </div>
+        )}
       </div>
 
       <div className={styles.bottomShell}>
@@ -198,11 +216,14 @@ function DashboardContent() {
                 return (
                   <button
                     key={i}
+                    type="button"
                     className={`${styles.navBtn}${activeNav === i ? ` ${styles.active}` : ''}`}
-                    onClick={() => setActiveNav(i)}
+                    onClick={() => handleSelectNav(i)}
                     aria-label={NAV_LABELS[i]}
+                    aria-current={activeNav === i ? 'page' : undefined}
                   >
                     <Icon strokeWidth={activeNav === i ? 2.2 : 1.8} />
+                    <span className={styles.navLabel}>{NAV_LABELS[i]}</span>
                   </button>
                 );
               })}
@@ -214,11 +235,14 @@ function DashboardContent() {
                 return (
                   <button
                     key={i}
+                    type="button"
                     className={`${styles.navBtn}${activeNav === i ? ` ${styles.active}` : ''}`}
-                    onClick={() => setActiveNav(i)}
+                    onClick={() => handleSelectNav(i)}
                     aria-label={NAV_LABELS[i]}
+                    aria-current={activeNav === i ? 'page' : undefined}
                   >
                     <Icon strokeWidth={activeNav === i ? 2.2 : 1.8} />
+                    <span className={styles.navLabel}>{NAV_LABELS[i]}</span>
                   </button>
                 );
               })}

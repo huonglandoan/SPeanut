@@ -20,122 +20,122 @@ async function seedDemoUserDataIfNeeded(
     const todayStr = getTodayDateStr();
     const { year, month } = parseDateParts(todayStr);
 
-    const { data: cls1 } = await supabaseServer
+    const { data: insertedClasses } = await supabaseServer
       .from('classes')
-      .insert({
-        user_id: userId,
-        name: 'Tiếng Anh Giao Tiếp K12',
-        short_name: 'TAGT',
-        type: 'FIXED',
-      })
-      .select()
-      .single();
-
-    const { data: cls2 } = await supabaseServer
-      .from('classes')
-      .insert({
-        user_id: userId,
-        name: 'IELTS Master 6.5+',
-        short_name: 'IELTS',
-        type: 'FIXED',
-      })
-      .select()
-      .single();
-
-    const { data: cls3 } = await supabaseServer
-      .from('classes')
-      .insert({
-        user_id: userId,
-        name: 'Phụ đạo Luyện Đề Cuối Tuần',
-        short_name: 'PDLT',
-        type: 'EXTRA',
-      })
-      .select()
-      .single();
-
-    if (cls1?.id) {
-      await supabaseServer.from('class_rates').insert({
-        class_id: cls1.id,
-        rate_per_session: 220000,
-        valid_from: `${year}-01-01`,
-        valid_to: null,
-      });
-      await supabaseServer.from('class_schedules').insert([
-        { class_id: cls1.id, day_of_week: 1, start_time: '17:30:00', end_time: '19:30:00', valid_from: `${year}-01-01`, valid_to: null },
-        { class_id: cls1.id, day_of_week: 3, start_time: '17:30:00', end_time: '19:30:00', valid_from: `${year}-01-01`, valid_to: null },
-      ]);
-    }
-
-    if (cls2?.id) {
-      await supabaseServer.from('class_rates').insert({
-        class_id: cls2.id,
-        rate_per_session: 250000,
-        valid_from: `${year}-01-01`,
-        valid_to: null,
-      });
-      await supabaseServer.from('class_schedules').insert([
-        { class_id: cls2.id, day_of_week: 2, start_time: '19:30:00', end_time: '21:30:00', valid_from: `${year}-01-01`, valid_to: null },
-        { class_id: cls2.id, day_of_week: 5, start_time: '19:30:00', end_time: '21:30:00', valid_from: `${year}-01-01`, valid_to: null },
-      ]);
-    }
-
-    if (cls3?.id) {
-      await supabaseServer.from('class_rates').insert({
-        class_id: cls3.id,
-        rate_per_session: 200000,
-        valid_from: todayStr,
-        valid_to: null,
-      });
-      await supabaseServer.from('class_schedules').insert([
-        {
-          class_id: cls3.id,
-          day_of_week: getDayOfWeekFromDateStr(todayStr),
-          start_time: '09:00:00',
-          end_time: '11:00:00',
-          valid_from: todayStr,
-          valid_to: todayStr,
-        },
-      ]);
-    }
-
-    await supabaseServer
-      .from('users')
-      .update({
-        full_name: 'Trợ Giảng Mẫu (Demo Candidate)',
-        bank_brand: 'MBBank',
-        bank_number: '999988886666',
-        bank_owner: 'TRO GIANG DEMO',
-      })
-      .eq('id', userId);
-
-    const { data: existingExtra } = await supabaseServer
-      .from('extra_incomes')
-      .select('id')
-      .eq('user_id', userId)
-      .eq('year', year)
-      .eq('month', month)
-      .limit(1);
-
-    if (!existingExtra || existingExtra.length === 0) {
-      await supabaseServer.from('extra_incomes').insert([
+      .insert([
         {
           user_id: userId,
-          year,
-          month,
-          name: `Thưởng chuyên cần tháng ${month}`,
-          amount: 300000,
-          status: 'ACTIVE',
+          name: 'Tiếng Anh Giao Tiếp K12',
+          short_name: 'TAGT',
+          type: 'FIXED',
         },
         {
           user_id: userId,
-          year,
-          month,
-          name: 'Trợ cấp soạn đề thi',
-          amount: 200000,
-          status: 'ACTIVE',
+          name: 'IELTS Master 6.5+',
+          short_name: 'IELTS',
+          type: 'FIXED',
         },
-      ]);
+        {
+          user_id: userId,
+          name: 'Phụ đạo Luyện Đề Cuối Tuần',
+          short_name: 'PDLT',
+          type: 'EXTRA',
+        },
+      ])
+      .select('id, short_name');
+
+    const cls1 = insertedClasses?.find((c) => c.short_name === 'TAGT');
+    const cls2 = insertedClasses?.find((c) => c.short_name === 'IELTS');
+    const cls3 = insertedClasses?.find((c) => c.short_name === 'PDLT');
+
+    const rateRows = [
+      ...(cls1?.id
+        ? [{ class_id: cls1.id, rate_per_session: 220000, valid_from: `${year}-01-01`, valid_to: null }]
+        : []),
+      ...(cls2?.id
+        ? [{ class_id: cls2.id, rate_per_session: 250000, valid_from: `${year}-01-01`, valid_to: null }]
+        : []),
+      ...(cls3?.id
+        ? [{ class_id: cls3.id, rate_per_session: 200000, valid_from: todayStr, valid_to: null }]
+        : []),
+    ];
+
+    const scheduleRows = [
+      ...(cls1?.id
+        ? [
+            { class_id: cls1.id, day_of_week: 1, start_time: '17:30:00', end_time: '19:30:00', valid_from: `${year}-01-01`, valid_to: null },
+            { class_id: cls1.id, day_of_week: 3, start_time: '17:30:00', end_time: '19:30:00', valid_from: `${year}-01-01`, valid_to: null },
+          ]
+        : []),
+      ...(cls2?.id
+        ? [
+            { class_id: cls2.id, day_of_week: 2, start_time: '19:30:00', end_time: '21:30:00', valid_from: `${year}-01-01`, valid_to: null },
+            { class_id: cls2.id, day_of_week: 5, start_time: '19:30:00', end_time: '21:30:00', valid_from: `${year}-01-01`, valid_to: null },
+          ]
+        : []),
+      ...(cls3?.id
+        ? [
+            {
+              class_id: cls3.id,
+              day_of_week: getDayOfWeekFromDateStr(todayStr),
+              start_time: '09:00:00',
+              end_time: '11:00:00',
+              valid_from: todayStr,
+              valid_to: todayStr,
+            },
+          ]
+        : []),
+    ];
+
+    const parallelOps: PromiseLike<unknown>[] = [
+      supabaseServer
+        .from('users')
+        .update({
+          full_name: 'Trợ Giảng Mẫu (Demo Candidate)',
+          bank_brand: 'MBBank',
+          bank_number: '999988886666',
+          bank_owner: 'TRO GIANG DEMO',
+        })
+        .eq('id', userId),
+      supabaseServer
+        .from('extra_incomes')
+        .select('id')
+        .eq('user_id', userId)
+        .eq('year', year)
+        .eq('month', month)
+        .limit(1)
+        .then(async ({ data: existingExtra }) => {
+          if (!existingExtra || existingExtra.length === 0) {
+            await supabaseServer.from('extra_incomes').insert([
+              {
+                user_id: userId,
+                year,
+                month,
+                name: `Thưởng chuyên cần tháng ${month}`,
+                amount: 300000,
+                status: 'ACTIVE',
+              },
+              {
+                user_id: userId,
+                year,
+                month,
+                name: 'Trợ cấp soạn đề thi',
+                amount: 200000,
+                status: 'ACTIVE',
+              },
+            ]);
+          }
+        }),
+    ];
+
+    if (rateRows.length > 0) {
+      parallelOps.push(supabaseServer.from('class_rates').insert(rateRows));
     }
+    if (scheduleRows.length > 0) {
+      parallelOps.push(supabaseServer.from('class_schedules').insert(scheduleRows));
+    }
+
+    await Promise.all(parallelOps);
   } catch (err) {
     console.error('Lỗi khi auto-seed dữ liệu demo:', err);
   }

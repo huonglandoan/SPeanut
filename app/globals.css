@@ -48,11 +48,12 @@ html.dark {
   --red: #ff3b30;
 }
 
-/* ── Mobile: Chống kéo lệch ngang, scroll dọc tự nhiên mượt mà ───────────────── */
+/* ── Mobile: Chặn giật khung, chống kéo lệch, cảm giác đầm tay như App ─────── */
 html {
   height: 100%;
   width: 100%;
   -webkit-text-size-adjust: 100%;
+  overscroll-behavior: none;
 }
 
 /* Cấu hình Responsive toàn cục cho body */
@@ -65,17 +66,32 @@ body {
   width: 100%;
   min-height: 100%;
   font-family: system-ui, -apple-system, sans-serif;
-  transition: background-color 0.35s ease, color 0.35s ease;
+  transition: background-color 0.25s ease, color 0.25s ease;
   overflow-x: hidden;              /* Chặn hoàn toàn tràn/kéo xô lệch ngang */
-  overscroll-behavior-x: none;     /* Không nảy giật ngang */
-  touch-action: pan-y;             /* Chỉ cho phép vuốt dọc — loại bỏ hoàn toàn cảm giác "kéo tùm lum" */
-  -webkit-overflow-scrolling: touch; /* Cuộn quán tính mượt mà chuẩn iOS native */
+  overscroll-behavior: none;       /* Chặn nảy giật khung dọc/ngang & pull-to-refresh nhầm */
+  touch-action: manipulation;      /* Tắt double-tap delay 300ms khi bấm trên di động */
+  -webkit-overflow-scrolling: touch;
+  -webkit-tap-highlight-color: transparent;
 }
 
-/* Ép tất cả các phần tử chuyển màu mượt mà */
 * {
   box-sizing: border-box;
-  transition: background-color 0.35s ease, border-color 0.35s ease, color 0.35s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+nav,
+[role='button'] {
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+input,
+textarea,
+select {
+  user-select: text;
+  -webkit-user-select: text;
 }
 
 /* ── Các page dùng form login/register: căn giữa riêng ────── */

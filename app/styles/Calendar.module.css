@@ -52,8 +52,14 @@
   padding: 0;
 }
 
-.iconBtn:hover {
-  background-color: var(--muted);
+@media (hover: hover) {
+  .iconBtn:hover {
+    background-color: var(--muted);
+  }
+}
+
+.iconBtn:active {
+  transform: scale(0.93);
 }
 
 .iconBtn svg {
@@ -116,6 +122,8 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
+  min-height: 46px;
   padding: 2px 0;
   cursor: pointer;
 }
@@ -126,16 +134,22 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 10px;
+  border-radius: 11px;
   font-size: 14px;
   font-weight: 500;
   color: var(--foreground);
-  transition: background-color 0.15s ease;
+  transition: background-color 0.14s ease, transform 0.12s ease;
   user-select: none;
 }
 
-.dayCell:hover .dayNumber {
-  background-color: var(--muted);
+@media (hover: hover) {
+  .dayCell:hover .dayNumber {
+    background-color: var(--muted);
+  }
+}
+
+.dayCell:active .dayNumber {
+  transform: scale(0.92);
 }
 
 .dayNumber.selected {
@@ -213,14 +227,16 @@
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
 }
 
-.syncBtnTop:hover {
-  background-color: var(--muted);
-  border-color: var(--primary, #735BF2);
-  transform: translateY(-1px);
+@media (hover: hover) {
+  .syncBtnTop:hover {
+    background-color: var(--muted);
+    border-color: var(--primary, #735BF2);
+    transform: translateY(-1px);
+  }
 }
 
 .syncBtnTop:active {
-  transform: translateY(0);
+  transform: scale(0.96);
 }
 
 .syncProgressInline {

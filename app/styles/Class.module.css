@@ -36,8 +36,15 @@
   padding: 4px;
   border-radius: 12px;
   overflow-x: auto;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x;
+  scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
   transition: background-color 0.3s ease;
+}
+
+.tabWrapper::-webkit-scrollbar {
+  display: none;
 }
 
 :global(.dark) .tabWrapper {
@@ -66,14 +73,20 @@
   font-family: var(--font-geist-sans), -apple-system, sans-serif;
 }
 
-.dayBtn:hover {
-  background: rgba(0, 0, 0, 0.04);
-  color: var(--text-title, #1d1d1f);
+@media (hover: hover) {
+  .dayBtn:hover {
+    background: rgba(0, 0, 0, 0.04);
+    color: var(--text-title, #1d1d1f);
+  }
+
+  :global(.dark) .dayBtn:hover {
+    background: rgba(255, 255, 255, 0.04);
+    color: #ffffff;
+  }
 }
 
-:global(.dark) .dayBtn:hover {
-  background: rgba(255, 255, 255, 0.04);
-  color: #ffffff;
+.dayBtn:active {
+  transform: scale(0.96);
 }
 
 .dayBtnActive {
@@ -172,13 +185,13 @@
 
 .fieldInput {
   width: 100%;
-  padding: 14px 16px;
+  padding: 13px 15px;
   border: 1px solid var(--border, #e5e5e7);
   border-radius: 10px;
-  font-size: 15px;
+  font-size: 16px;
   color: var(--text-title, #1d1d1f);
   background: var(--bg-input, #fafafa);
-  transition: all 0.2s ease;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
   outline: none;
 }
 
