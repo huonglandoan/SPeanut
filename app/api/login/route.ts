@@ -142,8 +142,6 @@ async function seedDemoUserDataIfNeeded(
 }
 
 export async function POST(request: Request) {
-  console.log('API /api/login called');
-
   try {
     const { email, password } = await request.json();
 
@@ -165,13 +163,22 @@ export async function POST(request: Request) {
       );
     }
 
-    let targetPassword = password;
+    const allowAdminDemoBypass =
+      process.env.NODE_ENV !== 'production' || process.env.ENABLE_DEMO_ADMIN === 'true';
+
+    let targetPassword = typeof password === 'string' ? password : '';
     if (isAdminMode) {
+      if (!targetPassword && !allowAdminDemoBypass) {
+        return NextResponse.json(
+          { error: 'Chế độ Admin Demo không mật khẩu đã bị tắt trên môi trường production.' },
+          { status: 403 }
+        );
+      }
       targetEmail = 'admin@speanut.com';
-      targetPassword = password || '111111';
+      targetPassword = targetPassword || process.env.ADMIN_DEMO_PASSWORD || '111111';
     } else if (isDemoMode) {
       targetEmail = 'demo@speanut.com';
-      targetPassword = password || 'demo123456';
+      targetPassword = targetPassword || 'demo123456';
     }
 
     if (!targetPassword) {
@@ -190,12 +197,16 @@ export async function POST(request: Request) {
       password: targetPassword,
     });
 
-    // Tự động tạo tài khoản admin nếu chưa tồn tại
-    if (error && isAdminMode && (error.message.includes('Invalid login credentials') || error.message.toLowerCase().includes('invalid'))) {
-      console.log('Admin user does not exist. Creating admin account...');
+    // Tự động tạo tài khoản admin chỉ trong chế độ dev/demo được cho phép
+    if (
+      error &&
+      isAdminMode &&
+      allowAdminDemoBypass &&
+      (error.message.includes('Invalid login credentials') || error.message.toLowerCase().includes('invalid'))
+    ) {
       const { data: signUpData, error: signUpError } = await supabaseServer.auth.signUp({
         email: targetEmail,
-        password: '111111',
+        password: targetPassword,
       });
 
       if (!signUpError && signUpData.user) {
@@ -209,7 +220,7 @@ export async function POST(request: Request) {
 
         const retryRes = await supabaseServer.auth.signInWithPassword({
           email: targetEmail,
-          password: '111111',
+          password: targetPassword,
         });
         data = retryRes.data;
         error = retryRes.error;

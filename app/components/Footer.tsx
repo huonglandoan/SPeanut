@@ -197,7 +197,7 @@ export default function Footer() {
                 T
               </a>
               <a
-                href="https://speanut.com"
+                href="https://s-peanut.vercel.app"
                 target="_blank"
                 rel="noopener noreferrer"
                 style={{

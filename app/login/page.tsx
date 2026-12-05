@@ -1,9 +1,64 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import styles from '../styles/Login.module.css';
+
+interface GoogleCredentialResponse {
+  credential?: string;
+}
+
+interface GoogleIdApi {
+  initialize: (config: {
+    client_id: string;
+    callback: (response: GoogleCredentialResponse) => void | Promise<void>;
+    nonce?: string;
+    auto_select?: boolean;
+    cancel_on_tap_outside?: boolean;
+    ux_mode?: 'popup' | 'redirect';
+    itp_support?: boolean;
+    use_fedcm_for_prompt?: boolean;
+  }) => void;
+  renderButton: (
+    parent: HTMLElement,
+    options: {
+      type?: 'standard' | 'icon';
+      theme?: 'outline' | 'filled_blue' | 'filled_black';
+      size?: 'large' | 'medium' | 'small';
+      text?: 'signin_with' | 'signup_with' | 'continue_with' | 'signin';
+      shape?: 'rectangular' | 'pill' | 'circle' | 'square';
+      logo_alignment?: 'left' | 'center';
+      width?: number;
+      locale?: string;
+    }
+  ) => void;
+}
+
+interface GoogleIdentityWindow extends Window {
+  google?: {
+    accounts?: {
+      id?: GoogleIdApi;
+    };
+  };
+}
+
+const DEFAULT_GOOGLE_CLIENT_ID =
+  '1028929742910-1h498ngd9ur5b5md7j9qv1a4scm41q19.apps.googleusercontent.com';
+
+async function createNoncePair(): Promise<{ rawNonce?: string; hashedNonce?: string }> {
+  if (typeof window === 'undefined' || !window.crypto?.getRandomValues || !window.crypto?.subtle) {
+    return {};
+  }
+  const bytes = new Uint8Array(24);
+  window.crypto.getRandomValues(bytes);
+  const rawNonce = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+  const digest = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(rawNonce));
+  const hashedNonce = Array.from(new Uint8Array(digest), (b) =>
+    b.toString(16).padStart(2, '0')
+  ).join('');
+  return { rawNonce, hashedNonce };
+}
 
 function getInitialLoginParams(): {
   error: string | null;
@@ -31,8 +86,121 @@ function getInitialLoginParams(): {
 export default function LoginPage() {
   const [initial] = useState(getInitialLoginParams);
   const [loading, setLoading] = useState(Boolean(initial.demoRole));
+  const [gisStatus, setGisStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [renderTick, setRenderTick] = useState(0);
   const [error, setError] = useState<string | null>(initial.error);
   const [success, setSuccess] = useState<string | null>(null);
+  const googleBtnRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    const gw = window as GoogleIdentityWindow;
+
+    const initAndRender = async () => {
+      const googleId = gw.google?.accounts?.id;
+      const container = googleBtnRef.current;
+      if (!googleId || !container) return;
+
+      const clientId =
+        localStorage.getItem('speanut_config_google_client_id') ||
+        process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ||
+        DEFAULT_GOOGLE_CLIENT_ID;
+
+      const { rawNonce, hashedNonce } = await createNoncePair();
+      if (!active || !googleBtnRef.current) return;
+
+      googleId.initialize({
+        client_id: clientId,
+        ...(hashedNonce ? { nonce: hashedNonce } : {}),
+        auto_select: false,
+        cancel_on_tap_outside: true,
+        ux_mode: 'popup',
+        itp_support: true,
+        use_fedcm_for_prompt: true,
+        callback: async (response) => {
+          if (!response.credential) {
+            setError('Không nhận được mã xác thực từ Google. Vui lòng thử lại.');
+            return;
+          }
+          setError(null);
+          setSuccess(null);
+          setLoading(true);
+          try {
+            const { data, error: idTokenErr } = await supabase.auth.signInWithIdToken({
+              provider: 'google',
+              token: response.credential,
+              ...(rawNonce ? { nonce: rawNonce } : {}),
+            });
+            if (idTokenErr) throw idTokenErr;
+
+            await fetch('/api/profile', { credentials: 'same-origin' }).catch(() => null);
+            const userEmail = data?.user?.email;
+            const redirectTarget =
+              userEmail === 'admin@speanut.com' || userEmail === '111111@speanut.com'
+                ? '/admin'
+                : '/dashboard';
+            setSuccess('Đăng nhập thành công! Đang chuyển hướng...');
+            window.location.href = redirectTarget;
+          } catch (err: unknown) {
+            setError(err instanceof Error ? err.message : 'Lỗi đăng nhập bằng Google.');
+            setLoading(false);
+            setRenderTick((n) => n + 1);
+          }
+        },
+      });
+
+      const isDark = document.documentElement.classList.contains('dark');
+      const parentWidth = container.parentElement?.clientWidth || 300;
+      const buttonWidth = Math.min(310, Math.max(240, parentWidth - 20));
+      container.innerHTML = '';
+      googleId.renderButton(container, {
+        type: 'standard',
+        theme: isDark ? 'filled_black' : 'outline',
+        size: 'large',
+        text: 'continue_with',
+        shape: 'pill',
+        logo_alignment: 'center',
+        locale: 'vi',
+        width: buttonWidth,
+      });
+      setGisStatus('ready');
+    };
+
+    const handleLoaded = () => {
+      void initAndRender();
+    };
+
+    if (gw.google?.accounts?.id) {
+      handleLoaded();
+      return () => {
+        active = false;
+      };
+    }
+
+    let script = document.querySelector<HTMLScriptElement>(
+      'script[src="https://accounts.google.com/gsi/client"]'
+    );
+    if (!script) {
+      script = document.createElement('script');
+      script.src = 'https://accounts.google.com/gsi/client';
+      script.async = true;
+      script.defer = true;
+      document.body.appendChild(script);
+    }
+
+    const handleError = () => {
+      if (active) setGisStatus('error');
+    };
+
+    script.addEventListener('load', handleLoaded);
+    script.addEventListener('error', handleError);
+
+    return () => {
+      active = false;
+      script?.removeEventListener('load', handleLoaded);
+      script?.removeEventListener('error', handleError);
+    };
+  }, [renderTick]);
 
   useEffect(() => {
     const role = initial.demoRole;
@@ -75,28 +243,7 @@ export default function LoginPage() {
       document.documentElement.classList.remove('dark');
       localStorage.setItem('theme', 'light');
     }
-  };
-
-  const handleGoogleLogin = async () => {
-    setError(null);
-    setSuccess(null);
-    setLoading(true);
-    try {
-      const { error: oauthErr } = await supabase.auth.signInWithOAuth({
-        provider: 'google',
-        options: {
-          redirectTo: `${window.location.origin}/api/auth/callback`,
-          queryParams: {
-            prompt: 'select_account',
-          },
-          scopes: 'email profile',
-        },
-      });
-      if (oauthErr) throw oauthErr;
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Lỗi đăng nhập bằng Google.');
-      setLoading(false);
-    }
+    setRenderTick((n) => n + 1);
   };
 
   return (
@@ -142,33 +289,31 @@ export default function LoginPage() {
         {error && <div className={styles.feedbackError}>{error}</div>}
         {success && <div className={styles.feedbackSuccess}>{success}</div>}
 
-        <button
-          type="button"
-          onClick={handleGoogleLogin}
-          disabled={loading}
-          className={styles.buttonGoogle}
-          style={{ marginTop: '8px' }}
-        >
-          <svg className={styles.googleIcon} viewBox="0 0 24 24" width="20" height="20">
-            <path
-              fill="#EA4335"
-              d="M12 5.04c1.62 0 3.08.56 4.22 1.64l3.15-3.15C17.45 1.67 14.94 1 12 1 7.35 1 3.4 3.65 1.45 7.5l3.8 2.95C6.15 7.42 8.87 5.04 12 5.04z"
-            />
-            <path
-              fill="#4285F4"
-              d="M23.49 12.27c0-.81-.07-1.59-.2-2.36H12v4.51h6.46c-.28 1.47-1.11 2.72-2.36 3.56l3.66 2.84c2.14-1.97 3.73-4.87 3.73-8.55z"
-            />
-            <path
-              fill="#FBBC05"
-              d="M5.25 14.5c-.24-.72-.38-1.5-.38-2.3s.14-1.58.38-2.3L1.45 7.5C.52 9.35 0 11.4 0 13.6c0 2.2.52 4.25 1.45 6.1l3.8-2.95-.08-.25z"
-            />
-            <path
-              fill="#34A853"
-              d="M12 23c3.24 0 5.97-1.07 7.96-2.91l-3.66-2.84c-1.01.67-2.3 1.07-4.3 1.07-3.13 0-5.85-2.38-6.75-5.41L1.45 16.5C3.4 20.35 7.35 23 12 23z"
-            />
-          </svg>
-          {loading ? 'Đang chuyển sang Google...' : 'Tiếp tục với Google'}
-        </button>
+        <div
+          ref={googleBtnRef}
+          style={{
+            display: !loading && gisStatus === 'ready' ? 'flex' : 'none',
+            justifyContent: 'center',
+            width: '100%',
+            marginTop: '8px',
+            minHeight: '44px',
+          }}
+        />
+
+        {(loading || gisStatus !== 'ready') && (
+          <button
+            type="button"
+            disabled
+            className={styles.buttonGoogle}
+            style={{ marginTop: '8px' }}
+          >
+            {loading
+              ? 'Đang xác thực với Google...'
+              : gisStatus === 'error'
+                ? 'Không tải được nút Google (Kiểm tra AdBlock/mạng)'
+                : 'Đang tải nút Google...'}
+          </button>
+        )}
 
         <div
           style={{

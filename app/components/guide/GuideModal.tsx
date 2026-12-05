@@ -24,7 +24,7 @@ const GUIDE_ITEMS = [
   {
     icon: Wallet,
     title: 'Ví Thu nhập Minh bạch',
-    desc: 'Tự động tính thù lao theo từng chặng giá nếu có thay đổi giữa tháng, cộng các khoản thu thêm và xuất bảng kê chi tiết ra file CSV.',
+    desc: 'Tự động tính thù lao theo từng chặng giá nếu có thay đổi giữa tháng, cộng các khoản thu thêm và sao chép nhanh tin nhắn báo cáo buổi dạy theo tháng.',
   },
   {
     icon: Sparkles,

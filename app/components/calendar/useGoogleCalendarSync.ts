@@ -11,7 +11,7 @@ import { buildDesiredCalendarEvents, diffGoogleCalendarEvents } from './googleCa
 import { executeCalendarDiff, listMonthGoogleEvents } from './googleCalendarApi';
 
 interface GoogleTokenClient {
-  requestAccessToken: (opts: { prompt: string }) => void;
+  requestAccessToken: (opts: { prompt: string; hint?: string }) => void;
 }
 
 interface GoogleOAuthApi {
@@ -102,7 +102,12 @@ function isGoogleAuthError(err: unknown): boolean {
   );
 }
 
-export function useGoogleCalendarSync(year: number, month: number, bundle: CalendarBundle) {
+export function useGoogleCalendarSync(
+  year: number,
+  month: number,
+  bundle: CalendarBundle,
+  userEmail?: string
+) {
   const [syncing, setSyncing] = useState(false);
   const [syncProgress, setSyncProgress] = useState('');
   const [pendingCount, setPendingCount] = useState(0);
@@ -119,17 +124,13 @@ export function useGoogleCalendarSync(year: number, month: number, bundle: Calen
   }, [year, month]);
 
   useEffect(() => {
+    const existing = document.querySelector('script[src="https://accounts.google.com/gsi/client"]');
+    if (existing) return;
     const script = document.createElement('script');
     script.src = 'https://accounts.google.com/gsi/client';
     script.async = true;
     script.defer = true;
     document.body.appendChild(script);
-    return () => {
-      const scriptEl = document.querySelector('script[src="https://accounts.google.com/gsi/client"]');
-      if (scriptEl && scriptEl.parentNode) {
-        scriptEl.parentNode.removeChild(scriptEl);
-      }
-    };
   }, []);
 
   const startCalendarSync = async (
@@ -269,7 +270,10 @@ export function useGoogleCalendarSync(year: number, month: number, bundle: Calen
         },
       });
 
-      client.requestAccessToken({ prompt: '' });
+      client.requestAccessToken({
+        prompt: '',
+        ...(userEmail ? { hint: userEmail } : {}),
+      });
     } catch (err) {
       console.error(err);
       setSyncing(false);

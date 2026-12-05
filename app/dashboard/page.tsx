@@ -75,12 +75,18 @@ function DashboardContent() {
   const handleSwitchToAdmin = async () => {
     setLoading(true);
     try {
-      await fetch('/api/login', {
+      const res = await fetch('/api/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: 'admin' }),
       });
-      window.location.href = '/admin';
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        alert(data?.error || 'Không thể chuyển sang chế độ Admin.');
+        setLoading(false);
+        return;
+      }
+      window.location.href = data?.redirectUrl || '/admin';
     } catch {
       setLoading(false);
     }

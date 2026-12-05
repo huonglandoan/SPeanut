@@ -6,11 +6,20 @@ function isValidSupabaseConfig(url: string | null, key: string | null): boolean 
   if (!url || !key) return false;
   const trimmedUrl = url.trim();
   const trimmedKey = key.trim();
-  return (
-    (trimmedUrl.startsWith('https://') || trimmedUrl.startsWith('http://')) &&
-    trimmedKey.startsWith('eyJ') &&
-    trimmedKey.split('.').length === 3
-  );
+  if (!trimmedKey.startsWith('eyJ') || trimmedKey.split('.').length !== 3) {
+    return false;
+  }
+  try {
+    const parsed = new URL(trimmedUrl);
+    const host = parsed.hostname.toLowerCase();
+    const isHttpsSupabase = parsed.protocol === 'https:' && host.endsWith('.supabase.co');
+    const isLocalDev =
+      process.env.NODE_ENV !== 'production' &&
+      (host === 'localhost' || host === '127.0.0.1');
+    return isHttpsSupabase || isLocalDev;
+  } catch {
+    return false;
+  }
 }
 
 export async function createClient() {

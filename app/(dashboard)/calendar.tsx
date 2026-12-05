@@ -46,13 +46,15 @@ export default function CalendarView({
     calendarLoading: loading,
     calendarError: error,
     refreshCalendar,
+    profile,
   } = useAppData();
 
   const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
   const { syncing, syncProgress, pendingCount, handleGoogleSync } = useGoogleCalendarSync(
     year,
     month,
-    calendarBundle
+    calendarBundle,
+    profile?.email
   );
 
   useEffect(() => {

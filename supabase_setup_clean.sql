@@ -247,7 +247,7 @@ CREATE TRIGGER on_auth_user_created
   FOR EACH ROW EXECUTE FUNCTION public.handle_new_user();
 
 CREATE OR REPLACE FUNCTION log_classes_changes()
-RETURNS TRIGGER LANGUAGE plpgsql SECURITY DEFINER AS $$
+RETURNS TRIGGER LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 DECLARE v_email VARCHAR(255);
 BEGIN
   IF (TG_OP = 'INSERT') THEN
@@ -270,7 +270,7 @@ CREATE TRIGGER trigger_log_classes_changes
   FOR EACH ROW EXECUTE FUNCTION log_classes_changes();
 
 CREATE OR REPLACE FUNCTION log_users_changes()
-RETURNS TRIGGER LANGUAGE plpgsql SECURITY DEFINER AS $$
+RETURNS TRIGGER LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 BEGIN
   IF (TG_OP = 'INSERT') THEN
     INSERT INTO public.admin_audit_logs (admin_id, admin_email, action, target_user_id, target_user_email, new_value)
@@ -288,7 +288,7 @@ CREATE TRIGGER trigger_log_users_changes
   FOR EACH ROW EXECUTE FUNCTION log_users_changes();
 
 CREATE OR REPLACE FUNCTION log_extra_incomes_table_changes()
-RETURNS TRIGGER LANGUAGE plpgsql SECURITY DEFINER AS $$
+RETURNS TRIGGER LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 DECLARE
   v_email VARCHAR(255);
   v_key TEXT;
@@ -383,6 +383,7 @@ CREATE OR REPLACE FUNCTION public.get_admin_dashboard_data()
 RETURNS JSON
 LANGUAGE plpgsql
 SECURITY DEFINER
+SET search_path = public
 AS $$
 DECLARE result JSON;
 BEGIN

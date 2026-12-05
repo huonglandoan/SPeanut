@@ -120,8 +120,8 @@ export default function PrivacyPolicyPage() {
             </p>
             <p>
               <strong>Email:</strong>{' '}
-              <a href="mailto:lanhuong04011643@gmail.com" className={styles.inlineLink}>
-                lanhuong04011643@gmail.com
+              <a href="mailto:lan.doanhuonglan@gmail.com" className={styles.inlineLink}>
+                lan.doanhuonglan@gmail.com
               </a>
             </p>
           </section>

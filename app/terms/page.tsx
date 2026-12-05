@@ -100,8 +100,8 @@ export default function TermsOfServicePage() {
             <h2>5. Liên hệ hỗ trợ (Contact)</h2>
             <p>
               Email hỗ trợ / Support email:{' '}
-              <a href="mailto:lanhuong04011643@gmail.com" className={styles.inlineLink}>
-                lanhuong04011643@gmail.com
+              <a href="mailto:lan.doanhuonglan@gmail.com" className={styles.inlineLink}>
+                lan.doanhuonglan@gmail.com
               </a>
             </p>
           </section>
