@@ -116,13 +116,19 @@ export async function listMonthGoogleEvents(
   return allItems;
 }
 
+export interface ExecuteCalendarDiffResult {
+  syncedSnapshot: Record<string, { eventId: string; hash: string }>;
+  calendarEmail: string | null;
+}
+
 export async function executeCalendarDiff(
   accessToken: string,
   diff: CalendarSyncDiff,
   onProgress: (msg: string) => void
-): Promise<Record<string, { eventId: string; hash: string }>> {
+): Promise<ExecuteCalendarDiffResult> {
   const totalOps = diff.toDelete.length + diff.toUpdate.length + diff.toCreate.length;
   let doneOps = 0;
+  let calendarEmail: string | null = null;
   const bump = (label: string) => {
     doneOps += 1;
     onProgress(`${label} (${doneOps}/${totalOps})...`);
@@ -166,7 +172,14 @@ export async function executeCalendarDiff(
         }
       );
       if (!res.ok) throw new Error(parseGoogleCalendarError(await res.text()));
-      const updated = (await res.json()) as { id?: string };
+      const updated = (await res.json()) as {
+        id?: string;
+        organizer?: { email?: string };
+        creator?: { email?: string };
+      };
+      if (!calendarEmail) {
+        calendarEmail = updated.organizer?.email || updated.creator?.email || null;
+      }
       syncedSnapshot[updItem.desired.key] = {
         eventId: updated.id || updItem.eventId,
         hash: updItem.desired.hash,
@@ -190,7 +203,14 @@ export async function executeCalendarDiff(
         }
       );
       if (!res.ok) throw new Error(parseGoogleCalendarError(await res.text()));
-      const created = (await res.json()) as { id?: string };
+      const created = (await res.json()) as {
+        id?: string;
+        organizer?: { email?: string };
+        creator?: { email?: string };
+      };
+      if (!calendarEmail) {
+        calendarEmail = created.organizer?.email || created.creator?.email || null;
+      }
       if (created.id) {
         syncedSnapshot[createItem.key] = { eventId: created.id, hash: createItem.hash };
       }
@@ -198,5 +218,5 @@ export async function executeCalendarDiff(
     });
   }
 
-  return syncedSnapshot;
+  return { syncedSnapshot, calendarEmail };
 }

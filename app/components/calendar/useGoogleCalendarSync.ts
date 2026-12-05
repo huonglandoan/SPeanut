@@ -14,17 +14,22 @@ interface GoogleTokenClient {
   requestAccessToken: (opts: { prompt: string; hint?: string }) => void;
 }
 
+interface GoogleTokenResponse {
+  error?: string;
+  access_token?: string;
+  expires_in?: number;
+  scope?: string;
+}
+
 interface GoogleOAuthApi {
   initTokenClient: (config: {
     client_id: string;
     scope: string;
-    callback: (response: {
-      error?: string;
-      access_token?: string;
-      expires_in?: number;
-    }) => void | Promise<void>;
+    hint?: string;
+    callback: (response: GoogleTokenResponse) => void | Promise<void>;
     error_callback: (err: { type?: string; message?: string }) => void;
   }) => GoogleTokenClient;
+  hasGrantedAllScopes?: (tokenResponse: GoogleTokenResponse, firstScope: string) => boolean;
 }
 
 interface GoogleWindow extends Window {
@@ -36,15 +41,23 @@ interface GoogleWindow extends Window {
 }
 
 const GCAL_TOKEN_STORAGE_KEY = 'speanut_gcal_token_v1';
+const GCAL_SCOPE = 'https://www.googleapis.com/auth/calendar.events';
 const TOKEN_EXPIRY_BUFFER_MS = 60_000;
 
 interface CachedGcalToken {
   accessToken: string;
   expiresAt: number;
+  email: string;
 }
 
-function readCachedGcalToken(): string | null {
+function normalizeEmail(email?: string): string {
+  return (email || '').trim().toLowerCase();
+}
+
+function readCachedGcalToken(expectedEmail?: string): string | null {
   if (typeof window === 'undefined') return null;
+  const targetEmail = normalizeEmail(expectedEmail);
+  if (!targetEmail) return null;
   try {
     const raw = window.sessionStorage.getItem(GCAL_TOKEN_STORAGE_KEY);
     if (!raw) return null;
@@ -52,6 +65,8 @@ function readCachedGcalToken(): string | null {
     if (
       typeof parsed.accessToken === 'string' &&
       parsed.accessToken &&
+      typeof parsed.email === 'string' &&
+      normalizeEmail(parsed.email) === targetEmail &&
       typeof parsed.expiresAt === 'number' &&
       parsed.expiresAt - TOKEN_EXPIRY_BUFFER_MS > Date.now()
     ) {
@@ -64,8 +79,10 @@ function readCachedGcalToken(): string | null {
   }
 }
 
-function writeCachedGcalToken(accessToken: string, expiresInSec?: number): void {
+function writeCachedGcalToken(accessToken: string, email?: string, expiresInSec?: number): void {
   if (typeof window === 'undefined') return;
+  const targetEmail = normalizeEmail(email);
+  if (!targetEmail) return;
   try {
     const ttlMs =
       typeof expiresInSec === 'number' && Number.isFinite(expiresInSec) && expiresInSec > 60
@@ -74,6 +91,7 @@ function writeCachedGcalToken(accessToken: string, expiresInSec?: number): void 
     const payload: CachedGcalToken = {
       accessToken,
       expiresAt: Date.now() + ttlMs,
+      email: targetEmail,
     };
     window.sessionStorage.setItem(GCAL_TOKEN_STORAGE_KEY, JSON.stringify(payload));
   } catch {
@@ -163,6 +181,11 @@ export function useGoogleCalendarSync(
         return 'ok';
       }
 
+      const existingCalendarEmail =
+        existingEvents.find((ev) => ev.organizer?.email || ev.creator?.email)?.organizer?.email ||
+        existingEvents.find((ev) => ev.creator?.email)?.creator?.email ||
+        null;
+
       if (totalOps === 0) {
         const snapshot: Record<string, { eventId: string; hash: string }> = {};
         for (const item of diff.unchanged) {
@@ -170,17 +193,24 @@ export function useGoogleCalendarSync(
         }
         markMonthSynced(year, month, snapshot);
         setSyncing(false);
+        const targetLabel = existingCalendarEmail ? ` (${existingCalendarEmail})` : '';
         alert(
-          `Lịch tháng ${month}/${year} đã khớp sẵn với Google Calendar (${diff.unchanged.length} buổi không đổi).`
+          `Lịch tháng ${month}/${year} đã khớp sẵn với Google Calendar${targetLabel} (${diff.unchanged.length} buổi không đổi).`
         );
         return 'ok';
       }
 
-      const syncedSnapshot = await executeCalendarDiff(accessToken, diff, setSyncProgress);
+      const { syncedSnapshot, calendarEmail } = await executeCalendarDiff(
+        accessToken,
+        diff,
+        setSyncProgress
+      );
       markMonthSynced(year, month, syncedSnapshot);
       setSyncing(false);
+      const syncedAccount = calendarEmail || existingCalendarEmail;
+      const accountSuffix = syncedAccount ? `\nTài khoản Calendar: ${syncedAccount}` : '';
       alert(
-        `Đồng bộ thông minh tháng ${month}/${year} hoàn tất: thêm ${diff.toCreate.length}, cập nhật ${diff.toUpdate.length}, xóa ${diff.toDelete.length} (giữ nguyên ${diff.unchanged.length} buổi không đổi)!`
+        `Đồng bộ thông minh tháng ${month}/${year} hoàn tất: thêm ${diff.toCreate.length}, cập nhật ${diff.toUpdate.length}, xóa ${diff.toDelete.length} (giữ nguyên ${diff.unchanged.length} buổi không đổi)!${accountSuffix}`
       );
       return 'ok';
     } catch (err: unknown) {
@@ -200,7 +230,7 @@ export function useGoogleCalendarSync(
   };
 
   const handleGoogleSync = async () => {
-    const cachedToken = readCachedGcalToken();
+    const cachedToken = readCachedGcalToken(userEmail);
     if (cachedToken) {
       setSyncing(true);
       setSyncProgress('Đang tự động đồng bộ thay đổi...');
@@ -231,17 +261,30 @@ export function useGoogleCalendarSync(
     setSyncProgress('Đang kết nối Google Calendar...');
 
     try {
-      const client = gw.google.accounts.oauth2.initTokenClient({
+      const oauth2Api = gw.google.accounts.oauth2;
+      const client = oauth2Api.initTokenClient({
         client_id: clientId,
-        scope: 'https://www.googleapis.com/auth/calendar.events',
+        scope: GCAL_SCOPE,
+        ...(userEmail ? { hint: userEmail } : {}),
         callback: async (response) => {
           if (response.error) {
             setSyncing(false);
             alert('Lỗi xác thực Google: ' + response.error);
             return;
           }
+          const hasCalendarScope = oauth2Api.hasGrantedAllScopes
+            ? oauth2Api.hasGrantedAllScopes(response, GCAL_SCOPE)
+            : !response.scope || response.scope.includes(GCAL_SCOPE);
+          if (!hasCalendarScope) {
+            clearCachedGcalToken();
+            setSyncing(false);
+            alert(
+              'Bạn chưa tích chọn quyền truy cập Google Calendar trong cửa sổ Google. Vui lòng bấm đồng bộ lại và tích chọn cấp quyền lịch.'
+            );
+            return;
+          }
           if (response.access_token) {
-            writeCachedGcalToken(response.access_token, response.expires_in);
+            writeCachedGcalToken(response.access_token, userEmail, response.expires_in);
             await startCalendarSync(response.access_token, false);
           } else {
             setSyncing(false);
@@ -271,7 +314,7 @@ export function useGoogleCalendarSync(
       });
 
       client.requestAccessToken({
-        prompt: '',
+        prompt: 'select_account',
         ...(userEmail ? { hint: userEmail } : {}),
       });
     } catch (err) {

@@ -136,6 +136,11 @@ export default function ProfileView({ activeNav }: ProfileViewProps) {
       document.cookie =
         'google_provider_refresh_token=; path=/; expires=Thu, 01 Jan 1970 00:00:01 GMT;';
     }
+    if (typeof window !== 'undefined') {
+      try {
+        window.sessionStorage.removeItem('speanut_gcal_token_v1');
+      } catch {}
+    }
     await supabase.auth.signOut();
   };
 

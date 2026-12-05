@@ -35,6 +35,8 @@ export interface ExistingGoogleEvent {
   summary?: string;
   description?: string;
   colorId?: string;
+  organizer?: { email?: string };
+  creator?: { email?: string };
   start?: { dateTime?: string; date?: string };
   end?: { dateTime?: string; date?: string };
   extendedProperties?: {
@@ -117,8 +119,8 @@ export function buildDesiredCalendarEvents(
 
     const startHHMM = occ.startTime || '08:00';
     const endHHMM = occ.endTime || '09:30';
-    const startDateTime = `${occ.date}T${startHHMM}:00`;
-    const endDateTime = `${occ.date}T${endHHMM}:00`;
+    const startDateTime = `${occ.date}T${startHHMM}:00+07:00`;
+    const endDateTime = `${occ.date}T${endHHMM}:00+07:00`;
 
     const speanutHash = fnv1aHex(
       JSON.stringify([summary, description, colorId, startDateTime, endDateTime])
