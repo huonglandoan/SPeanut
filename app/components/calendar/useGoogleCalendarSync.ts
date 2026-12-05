@@ -213,7 +213,7 @@ export function useGoogleCalendarSync(
     const clientId =
       (typeof window !== 'undefined' && localStorage.getItem('speanut_config_google_client_id')) ||
       process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ||
-      '1028929742910-1h498ngd9ur5b5md7j9qv1a4scm41q19.apps.googleusercontent.com';
+      '490251554328-71bb9ku77s4vp5eg58mk1t4m72ocpfn2.apps.googleusercontent.com';
     if (!clientId) {
       alert(
         'Lỗi: Chưa cấu hình Google Client ID! Vui lòng truy cập trang /deploy để thiết lập thông số.'

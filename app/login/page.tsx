@@ -44,7 +44,7 @@ interface GoogleIdentityWindow extends Window {
 }
 
 const DEFAULT_GOOGLE_CLIENT_ID =
-  '1028929742910-1h498ngd9ur5b5md7j9qv1a4scm41q19.apps.googleusercontent.com';
+  '490251554328-71bb9ku77s4vp5eg58mk1t4m72ocpfn2.apps.googleusercontent.com';
 
 async function createNoncePair(): Promise<{ rawNonce?: string; hashedNonce?: string }> {
   if (typeof window === 'undefined' || !window.crypto?.getRandomValues || !window.crypto?.subtle) {
