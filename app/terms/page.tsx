@@ -31,7 +31,7 @@ export default function TermsOfServicePage() {
               Điều Khoản Dịch Vụ / Terms of Service — SPeanut
             </h1>
             <p className={styles.legalMeta}>
-              Cập nhật lần cuối / Last updated: 2026-12-03 · Tên miền chính thức: https://s-peanut.vercel.app
+              Cập nhật lần cuối / Last updated: 2026-12-18 · Tên miền chính thức: https://s-peanut.vercel.app
             </p>
           </div>
 

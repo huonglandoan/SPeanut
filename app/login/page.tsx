@@ -163,16 +163,24 @@ export default function LoginPage() {
           setSuccess('Đang xác thực tài khoản...');
           setLoading(true);
           try {
-            const { data, error: idTokenErr } = await supabase.auth.signInWithIdToken({
-              provider: 'google',
-              token: response.credential,
-              ...(rawNonce ? { nonce: rawNonce } : {}),
+            const authRes = await fetch('/api/auth/google', {
+              method: 'POST',
+              credentials: 'same-origin',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                token: response.credential,
+                ...(rawNonce ? { nonce: rawNonce } : {}),
+              }),
             });
-            if (idTokenErr) throw idTokenErr;
+            const authData = await authRes.json().catch(() => ({}));
+            if (!authRes.ok) {
+              throw new Error(authData?.error || 'Lỗi đăng nhập bằng Google.');
+            }
 
-            const redirectTarget = resolveRedirectPath(data?.user?.email);
+            const redirectTarget =
+              authData?.redirectUrl || resolveRedirectPath(authData?.user?.email);
             setSuccess('Đăng nhập thành công! Đang vào SPeanut...');
-            // Chuyển trang SPA tức thì (không reload lại toàn bộ bundle, không block chờ /api/profile).
+            // Chuyển trang SPA tức thì sau khi server đã thiết lập cookie phiên đăng nhập.
             router.replace(redirectTarget);
           } catch (err: unknown) {
             setSuccess(null);

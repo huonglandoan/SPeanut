@@ -103,7 +103,10 @@ export default function LandingPage() {
           <p className={styles.featureDesc}>
             SPeanut chỉ sử dụng thông tin tài khoản Google cơ bản để đăng nhập và chỉ yêu cầu quyền{' '}
             <span className={styles.codePill}>https://www.googleapis.com/auth/calendar.events</span> để
-            tạo/cập nhật sự kiện buổi dạy <code>[SPeanut]</code> theo yêu cầu của bạn. Xem chi tiết tại{' '}
+            tạo/cập nhật sự kiện buổi dạy <code>[SPeanut]</code> theo yêu cầu của bạn. Toàn bộ việc sử
+            dụng dữ liệu từ Google APIs tuân thủ nghiêm ngặt Chính sách Dữ liệu Người dùng của Google API
+            (bao gồm yêu cầu <strong>Limited Use</strong> — không bán, không quảng cáo, không dùng cho
+            huấn luyện AI). Xem chi tiết tại{' '}
             <Link href="/privacy" className={styles.inlineLink}>
               Chính sách bảo mật (/privacy)
             </Link>{' '}

@@ -31,7 +31,7 @@ export default function PrivacyPolicyPage() {
               Chính Sách Bảo Mật / Privacy Policy — SPeanut
             </h1>
             <p className={styles.legalMeta}>
-              Cập nhật lần cuối / Last updated: 2026-12-03 · Tên miền chính thức: https://s-peanut.vercel.app
+              Cập nhật lần cuối / Last updated: 2026-12-18 · Tên miền chính thức: https://s-peanut.vercel.app
             </p>
           </div>
 
@@ -50,73 +50,136 @@ export default function PrivacyPolicyPage() {
           </section>
 
           <section className={styles.legalSection}>
-            <h2>2. Dữ liệu Google chúng tôi truy cập &amp; phạm vi quyền (Google Data &amp; OAuth Scopes)</h2>
+            <h2>2. Dữ liệu Google truy cập &amp; mục đích sử dụng (Google Data &amp; OAuth Scopes)</h2>
             <p>
-              <strong>Tiếng Việt:</strong> Khi bạn đăng nhập bằng Google và sử dụng tính năng đồng bộ lịch,
-              SPeanut chỉ yêu cầu thông tin nhận diện cơ bản (<span className={styles.codePill}>email</span>,{' '}
-              <span className={styles.codePill}>profile</span>) và quyền Google Calendar tối thiểu{' '}
-              <span className={styles.codePill}>https://www.googleapis.com/auth/calendar.events</span>{' '}
-              (chỉ thao tác tạo/cập nhật/xóa sự kiện buổi dạy do chính SPeanut tạo).
+              <strong>Tiếng Việt:</strong> Khi đăng nhập bằng Google và dùng tính năng đồng bộ lịch, SPeanut
+              chỉ xin quyền tối thiểu cần thiết để vận hành đúng chức năng người dùng kích hoạt:
             </p>
             <ul>
               <li>
-                <strong>Chỉ tạo &amp; cập nhật sự kiện buổi dạy:</strong> Ứng dụng dùng quyền{' '}
-                <span className={styles.codePill}>calendar.events</span> để thêm hoặc cập nhật lại các sự
-                kiện mang thẻ <code>[SPeanut]</code> cho tháng bạn chủ động bấm &ldquo;Đồng bộ Google&rdquo;.
+                <span className={styles.codePill}>openid</span>,{' '}
+                <span className={styles.codePill}>.../auth/userinfo.email</span>,{' '}
+                <span className={styles.codePill}>.../auth/userinfo.profile</span>: Dùng để xác thực tài
+                khoản, hiển thị tên và ảnh đại diện hồ sơ gia sư/trợ giảng của bạn trong SPeanut.
               </li>
               <li>
-                <strong>Không đọc lịch sử sự kiện cá nhân khác:</strong> SPeanut không thu thập, không lưu
-                trữ nội dung lịch cá nhân ngoài các buổi dạy của bạn và không yêu cầu toàn quyền{' '}
-                <span className={styles.codePill}>calendar</span>.
+                <span className={styles.codePill}>https://www.googleapis.com/auth/calendar.events</span>: Chỉ
+                kích hoạt khi bạn chủ động bấm &ldquo;Đồng bộ Google&rdquo;, dùng để tạo, cập nhật hoặc xóa
+                các sự kiện buổi dạy mang thẻ <code>[SPeanut]</code> trong Google Calendar chính của bạn.
+                SPeanut không đọc, không thu thập hay chỉnh sửa các sự kiện cá nhân khác không do SPeanut tạo.
               </li>
             </ul>
             <p>
-              <strong>English:</strong> When signing in with Google and using Calendar Sync, SPeanut only
-              requests basic identity scopes (<span className={styles.codePill}>email</span>,{' '}
-              <span className={styles.codePill}>profile</span>) and the minimal Google Calendar scope{' '}
-              <span className={styles.codePill}>https://www.googleapis.com/auth/calendar.events</span>.
-              This permission is used exclusively when you trigger &ldquo;Sync Google&rdquo; to create,
-              update, or replace your <code>[SPeanut]</code> teaching session events.
+              <strong>English:</strong> SPeanut adheres to the principle of least privilege. Basic identity
+              scopes (<code>email</code>, <code>profile</code>) authenticate your account and populate your
+              profile. The <span className={styles.codePill}>.../auth/calendar.events</span> scope is requested
+              only when you click &ldquo;Sync Google&rdquo; to create, update, or remove <code>[SPeanut]</code>{' '}
+              teaching session events on your primary Google Calendar without accessing unrelated personal events.
             </p>
           </section>
 
           <section className={styles.legalSection}>
-            <h2>3. Cam kết không chia sẻ dữ liệu (Data Storage &amp; Zero Third-Party Sharing)</h2>
+            <h2>3. Hạ tầng, Bên thứ ba &amp; Limited Use (Infrastructure, Third-Party Sharing &amp; AI/ML)</h2>
             <p>
-              <strong>Tiếng Việt:</strong> SPeanut chỉ lưu dữ liệu lớp học, lịch dạy và bảng lương bạn tự
-              nhập để phục vụ chính tài khoản của bạn. Chúng tôi <strong>không bán, không cho thuê, không
-              chia sẻ dữ liệu cá nhân hay dữ liệu Google Calendar</strong> cho bất kỳ bên thứ ba nào, và
-              không sử dụng dữ liệu Google cho quảng cáo hoặc huấn luyện mô hình AI bên ngoài.
+              <strong>Tiếng Việt:</strong> SPeanut vận hành trên hạ tầng đám mây gồm <strong>Vercel</strong>{' '}
+              (lưu trữ giao diện &amp; định tuyến máy chủ) và <strong>Supabase</strong> (xác thực đăng nhập
+              và lưu trữ dữ liệu lớp học, lịch dạy, bảng lương do chính bạn nhập). Dữ liệu Google Calendar chỉ
+              được trao đổi trực tiếp giữa trình duyệt của bạn và Google Calendar APIs,{' '}
+              <strong>không gửi sang Supabase, không bán, không chia sẻ cho đối tác quảng cáo, môi giới dữ
+              liệu hay bất kỳ bên thứ ba nào khác</strong>.
             </p>
             <p>
-              <strong>English:</strong> SPeanut only stores the class schedules, overrides, and payroll
-              entries you enter to operate your account. We <strong>do not store your private Google
-              Calendar history on external servers, do not sell, and do not share any personal or Google
-              user data with third parties</strong>. SPeanut&apos;s use of information received from Google
-              APIs adheres to the Google API Services User Data Policy, including the Limited Use
-              requirements.
+              <strong>English:</strong> SPeanut uses <strong>Vercel</strong> for web hosting and{' '}
+              <strong>Supabase</strong> exclusively for user authentication and storing user-entered class
+              schedules and payroll records. Google Calendar event data flows directly between your browser and
+              Google Calendar APIs and is <strong>never transferred to, stored on, or shared with Supabase, data
+              brokers, advertising networks, or third-party AI services</strong>. Optional AI chat assistance
+              only processes text you manually submit and never receives raw, aggregated, anonymized, or derived
+              Google user or Google Calendar data.
+            </p>
+            <p>
+              <strong>Google API Services User Data Policy (Limited Use):</strong> SPeanut&apos;s use and
+              transfer to any other app of information received from Google APIs strictly adheres to the{' '}
+              <a
+                href="https://developers.google.com/terms/api-services-user-data-policy"
+                target="_blank"
+                rel="noopener noreferrer"
+                className={styles.inlineLink}
+              >
+                Google API Services User Data Policy
+              </a>
+              , including the Limited Use requirements. No raw, aggregated, anonymized, or derived Google user
+              data is used for targeted advertising, market research, creditworthiness, or developing, improving,
+              or training generalized AI/ML models.
             </p>
           </section>
 
           <section className={styles.legalSection}>
-            <h2>4. Quyền kiểm soát &amp; thu hồi truy cập (Your Control &amp; Data Deletion)</h2>
+            <h2>4. Biện pháp bảo vệ dữ liệu (Data Protection &amp; Security Safeguards)</h2>
+            <ul>
+              <li>
+                <strong>Mã hóa khi truyền tải (Encryption in Transit):</strong> Toàn bộ kết nối giữa thiết bị
+                người dùng, máy chủ Vercel, Supabase và Google APIs đều được bảo vệ bằng giao thức HTTPS/TLS.
+              </li>
+              <li>
+                <strong>Mã hóa lưu trữ &amp; phân quyền (Encryption at Rest &amp; Access Controls):</strong> Dữ
+                liệu tài khoản và lớp học trong cơ sở dữ liệu Supabase được mã hóa khi lưu trữ và cô lập chặt
+                chẽ theo từng tài khoản bằng cơ chế PostgreSQL Row-Level Security (RLS) cùng xác thực phiên
+                phía máy chủ.
+              </li>
+              <li>
+                <strong>Token ngắn hạn phía trình duyệt (Ephemeral OAuth Tokens):</strong> Token truy cập
+                Google Calendar chỉ giữ tạm trong <code>sessionStorage</code> suốt phiên làm việc hiện tại,
+                không lưu vào cơ sở dữ liệu và bị xóa ngay khi bạn đăng xuất.
+              </li>
+            </ul>
             <p>
-              <strong>Tiếng Việt:</strong> Bạn có thể thu hồi quyền truy cập Google Calendar của SPeanut bất
-              cứ lúc nào tại trang Bảo mật Tài khoản Google (Google Account Permissions), hoặc liên hệ với
-              chúng tôi qua email bên dưới để yêu cầu xóa toàn bộ dữ liệu tài khoản.
-            </p>
-            <p>
-              <strong>English:</strong> You may revoke SPeanut&apos;s Google access at any time from your
-              Google Account Third-Party Access settings, or contact us via email below to request complete
-              deletion of your account data.
+              <strong>English Summary:</strong> All traffic is encrypted in transit via HTTPS/TLS. Stored
+              account records in Supabase are encrypted at rest and protected by per-user PostgreSQL Row-Level
+              Security (RLS) and authenticated server-side access controls. Google Calendar OAuth access tokens
+              are ephemeral, kept only in browser <code>sessionStorage</code>, never persisted in our database,
+              and cleared immediately upon sign-out.
             </p>
           </section>
 
           <section className={styles.legalSection}>
-            <h2>5. Thông tin liên hệ (Contact Information)</h2>
+            <h2>5. Thời hạn lưu trữ, Thu hồi quyền &amp; Xóa dữ liệu (Retention &amp; Deletion)</h2>
+            <ul>
+              <li>
+                <strong>Token &amp; dữ liệu Google Calendar:</strong> Token truy cập Google Calendar tự hết hạn
+                sau ~1 giờ hoặc bị xóa ngay khi bạn đăng xuất / đóng phiên trình duyệt. SPeanut không lưu giữ
+                lịch sử Google Calendar cá nhân của bạn trên máy chủ.
+              </li>
+              <li>
+                <strong>Dữ liệu tài khoản &amp; lớp học:</strong> Chỉ lưu trữ trong thời gian tài khoản còn
+                hoạt động. Bạn có thể thu hồi quyền truy cập Google của SPeanut bất cứ lúc nào tại{' '}
+                <a
+                  href="https://myaccount.google.com/permissions"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={styles.inlineLink}
+                >
+                  Google Account Third-Party Access
+                </a>{' '}
+                hoặc gửi email yêu cầu xóa toàn bộ dữ liệu — chúng tôi sẽ xóa vĩnh viễn toàn bộ hồ sơ và dữ
+                liệu liên quan trong vòng tối đa <strong>7 ngày làm việc</strong>.
+              </li>
+            </ul>
             <p>
-              Mọi thắc mắc về Chính sách bảo mật hoặc yêu cầu xóa dữ liệu, vui lòng liên hệ quản trị viên
-              SPeanut / For privacy inquiries or data deletion requests, please contact:
+              <strong>English Summary:</strong> Ephemeral Google Calendar tokens expire automatically (~1 hour)
+              or are wiped upon sign-out; no external Google Calendar history is retained on SPeanut servers.
+              Account profile and teaching schedule records are retained only while your account is active. You
+              may revoke SPeanut&apos;s Google access anytime via Google Account Permissions or request full
+              account deletion via email below; verified deletion requests are completed permanently within{' '}
+              <strong>7 business days</strong>.
+            </p>
+          </section>
+
+          <section className={styles.legalSection}>
+            <h2>6. Thông tin liên hệ (Contact Information)</h2>
+            <p>
+              Mọi thắc mắc về Chính sách bảo mật, quyền riêng tư hoặc yêu cầu xóa dữ liệu, vui lòng liên hệ /
+              For privacy inquiries or data deletion requests, please contact:
             </p>
             <p>
               <strong>Email:</strong>{' '}

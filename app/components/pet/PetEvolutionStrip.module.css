@@ -1,0 +1,82 @@
+/* app/components/pet/PetEvolutionStrip.module.css */
+
+.collectionSection {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.collectionTitle {
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted-foreground);
+}
+
+.collectionGrid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+
+.stageCard {
+  position: relative;
+  border-radius: 14px;
+  border: 1.5px solid var(--border);
+  background: var(--bg-app);
+  padding: 6px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.12s ease;
+}
+
+.stageCard:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.stageCardActive {
+  border-color: var(--primary, #735bf2);
+  background: rgba(115, 91, 242, 0.1);
+}
+
+.stageCardLocked {
+  opacity: 0.52;
+  cursor: not-allowed;
+}
+
+.stageThumbWrap {
+  position: relative;
+  width: 40px;
+  height: 40px;
+}
+
+.stageThumbLocked {
+  filter: grayscale(1) brightness(0.75);
+}
+
+.stageLockBadge {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--muted-foreground);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stageCardLabel {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text-main);
+  text-align: center;
+  line-height: 1.15;
+}

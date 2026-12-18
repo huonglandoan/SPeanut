@@ -1,16 +1,18 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { BookOpen, Calendar, Wallet, User, Heart } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
+import { getTodayDateStr } from '@/lib/payroll';
 import styles from '../styles/Dashboard.module.css';
 import Scheduler from '../(dashboard)/class';
 import CalendarView from '../(dashboard)/calendar';
 import SalaryView from '../(dashboard)/salary';
 import ProfileView from '../(dashboard)/profile';
 import { PeanutLoader } from '../components/Loader';
-import AiAssistant from '../components/AiAssistant';
+import PeanutPetModal from '../components/pet/PeanutPetModal';
+import { hasWateredToday } from '../components/pet/petData';
 import { AppDataProvider, useAppData } from '../components/AppDataContext';
 import { PwaInstallBanner } from '../components/pwa/PwaInstallBanner';
 
@@ -23,13 +25,20 @@ function DashboardContent() {
   const [selected, setSelected] = useState(() => new Date().getDate());
   const [activeNav, setActiveNav] = useState(1);
   const [visitedTabs, setVisitedTabs] = useState<number[]>([1]);
-  const [isAiOpen, setIsAiOpen] = useState(false);
+  const [isPetOpen, setIsPetOpen] = useState(false);
+  const [petWaterVersion, setPetWaterVersion] = useState(0);
   const [loading, setLoading] = useState(true);
   const [isDemoUser, setIsDemoUser] = useState(false);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
 
-  const { refreshCalendar, refreshProfile } = useAppData();
+  const { profile, refreshCalendar, refreshProfile } = useAppData();
+
+  const needsWaterToday = useMemo(() => {
+    if (loading || typeof window === 'undefined') return false;
+    void petWaterVersion;
+    return !hasWateredToday(profile?.email, getTodayDateStr());
+  }, [loading, profile?.email, petWaterVersion]);
 
   useEffect(() => {
     const checkAuth = async () => {
@@ -202,11 +211,13 @@ function DashboardContent() {
 
       <div className={styles.bottomShell}>
         <button
+          type="button"
           className={styles.fab}
-          aria-label="Mở Trợ lý Peanut AI"
-          onClick={() => setIsAiOpen(true)}
+          aria-label="Mở Góc Nuôi Hạt Đậu SPeanut"
+          onClick={() => setIsPetOpen(true)}
         >
           <Heart />
+          {needsWaterToday && <span className={styles.fabDot} aria-hidden="true" />}
         </button>
         <nav className={styles.bottomBar} aria-label="Main navigation">
           <div className={styles.navRow}>
@@ -250,7 +261,13 @@ function DashboardContent() {
           </div>
         </nav>
       </div>
-      <AiAssistant isOpen={isAiOpen} onClose={() => setIsAiOpen(false)} />
+      {isPetOpen && (
+        <PeanutPetModal
+          key={profile?.email || 'guest'}
+          onClose={() => setIsPetOpen(false)}
+          onWateredToday={() => setPetWaterVersion((v) => v + 1)}
+        />
+      )}
     </div>
   );
 }

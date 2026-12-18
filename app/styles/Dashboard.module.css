@@ -117,6 +117,18 @@
   display: block;
 }
 
+.fabDot {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background-color: #fb7185;
+  border: 2px solid var(--card);
+  box-shadow: 0 0 0 2px rgba(251, 113, 133, 0.25);
+}
+
 .bottomShell {
   position: fixed !important;
   bottom: 0 !important;

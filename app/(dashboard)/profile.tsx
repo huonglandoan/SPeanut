@@ -4,12 +4,22 @@
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { CheckCircle2, Download, Edit3, HelpCircle, LogOut, Monitor, Smartphone } from 'lucide-react';
+import {
+  CheckCircle2,
+  Download,
+  Edit3,
+  HelpCircle,
+  LogOut,
+  Monitor,
+  Smartphone,
+  Sparkles,
+} from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { sanitizeBankNumber, sanitizeBankOwner } from '@/lib/vietqr';
 import { updateProfile } from '../services/profile';
 import profileStyles from '../styles/Profile.module.css';
 import { PeanutLoader } from '../components/Loader';
+import AiAssistant from '../components/AiAssistant';
 import { GuideModal } from '../components/guide/GuideModal';
 import { useAppData } from '../components/AppDataContext';
 import ProfileEditModal from '../components/profile/ProfileEditModal';
@@ -48,6 +58,7 @@ export default function ProfileView({ activeNav }: ProfileViewProps) {
   const [toastMessage, setToastMessage] = useState('');
   const [isGuideModalOpen, setIsGuideModalOpen] = useState(false);
   const [isPwaModalOpen, setIsPwaModalOpen] = useState(false);
+  const [isAiModalOpen, setIsAiModalOpen] = useState(false);
 
   const { ready: envReady, isStandalone, isMobile, canPromptInstall, modeLabel, promptInstall } =
     useDeviceEnvironment();
@@ -257,6 +268,15 @@ export default function ProfileView({ activeNav }: ProfileViewProps) {
 
             <button
               type="button"
+              onClick={() => setIsAiModalOpen(true)}
+              className={profileStyles.guideBtn}
+            >
+              <Sparkles size={18} />
+              Trợ lý Peanut AI (9Router)
+            </button>
+
+            <button
+              type="button"
               onClick={() => setIsGuideModalOpen(true)}
               className={profileStyles.guideBtn}
             >
@@ -333,6 +353,11 @@ export default function ProfileView({ activeNav }: ProfileViewProps) {
           <PwaInstallModal
             isOpen={isPwaModalOpen}
             onClose={() => setIsPwaModalOpen(false)}
+          />
+
+          <AiAssistant
+            isOpen={isAiModalOpen}
+            onClose={() => setIsAiModalOpen(false)}
           />
         </>
       )}

@@ -1,0 +1,392 @@
+/* app/components/pet/PeanutPetModal.module.css */
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1350;
+  background-color: rgba(15, 23, 42, 0.56);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  animation: petFadeIn 0.18s ease-out;
+}
+
+.sheet {
+  width: 100%;
+  max-width: 460px;
+  max-height: 92dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 28px 28px 0 0;
+  padding: 10px 18px calc(22px + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 -14px 40px rgba(15, 23, 42, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  animation: petSlideUp 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.grabHandle {
+  width: 40px;
+  height: 4px;
+  border-radius: 9999px;
+  background-color: var(--border);
+  margin: 0 auto;
+}
+
+@media (min-width: 641px) {
+  .overlay { align-items: center; padding: 16px; }
+  .sheet {
+    border-radius: 28px;
+    padding: 20px 22px 22px;
+    box-shadow: 0 24px 54px rgba(15, 23, 42, 0.24);
+  }
+  .grabHandle { display: none; }
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.nameCluster {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.nameRow,
+.nameInputForm {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.petName {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text-title);
+  letter-spacing: -0.01em;
+}
+
+.editNameBtn,
+.closeBtn {
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--bg-app);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.editNameBtn { width: 26px; height: 26px; color: var(--muted-foreground); }
+.closeBtn { width: 34px; height: 34px; color: var(--text-main); }
+
+.nameInput {
+  width: 150px;
+  padding: 5px 10px;
+  border-radius: 10px;
+  border: 1.5px solid var(--primary, #735bf2);
+  background: var(--bg-input);
+  color: var(--text-title);
+  font-size: 16px;
+  font-weight: 700;
+  outline: none;
+}
+
+.saveNameBtn {
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: none;
+  background: var(--primary, #735bf2);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.metaPills {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.levelBadge,
+.streakBadge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 9999px;
+}
+
+.levelBadge {
+  color: var(--primary, #735bf2);
+  background: rgba(115, 91, 242, 0.12);
+}
+
+.streakBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: #d97706;
+  background: rgba(245, 158, 11, 0.14);
+}
+
+:global(html.dark) .streakBadge { color: #fbbf24; }
+
+.stage {
+  position: relative;
+  border-radius: 24px;
+  padding: 16px 16px 18px;
+  background: radial-gradient(circle at 50% 30%, #ffffff 0%, #f3efff 58%, #e9e2ff 100%);
+  border: 1.5px solid rgba(115, 91, 242, 0.2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+:global(html.dark) .stage {
+  background: radial-gradient(circle at 50% 30%, #241e46 0%, #171530 62%, #111322 100%);
+  border-color: rgba(115, 91, 242, 0.34);
+}
+
+.speechBubble {
+  position: relative;
+  z-index: 3;
+  max-width: 92%;
+  background: var(--bg-card);
+  border: 1px solid rgba(115, 91, 242, 0.22);
+  color: var(--text-title);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+  padding: 9px 14px;
+  border-radius: 16px;
+  box-shadow: 0 6px 18px rgba(115, 91, 242, 0.1);
+  margin-bottom: 6px;
+}
+
+.speechBubble::after {
+  content: '';
+  position: absolute;
+  bottom: -6px;
+  left: 50%;
+  transform: translateX(-50%) rotate(45deg);
+  width: 11px;
+  height: 11px;
+  background: var(--bg-card);
+  border-right: 1px solid rgba(115, 91, 242, 0.22);
+  border-bottom: 1px solid rgba(115, 91, 242, 0.22);
+}
+
+.mascotBtn {
+  position: relative;
+  z-index: 2;
+  background: none;
+  border: none;
+  padding: 6px 16px 2px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.mascotWrap {
+  position: relative;
+  width: 168px;
+  height: 168px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: petIdleFloat 2.8s ease-in-out infinite;
+  transform-origin: center bottom;
+}
+
+.mascotJumping {
+  animation: petHappyJump 0.65s cubic-bezier(0.28, 0.84, 0.42, 1);
+}
+
+.mascotImg {
+  object-fit: contain;
+  filter: drop-shadow(0 8px 14px rgba(115, 91, 242, 0.16));
+  pointer-events: none;
+}
+
+.groundShadow {
+  width: 92px;
+  height: 14px;
+  border-radius: 50%;
+  background: rgba(115, 91, 242, 0.18);
+  margin-top: -6px;
+  transition: transform 0.25s ease, opacity 0.25s ease;
+}
+
+:global(html.dark) .groundShadow { background: rgba(0, 0, 0, 0.42); }
+.groundShadowJump { transform: scale(0.72); opacity: 0.45; }
+
+.tapHint {
+  margin-top: 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted-foreground);
+  opacity: 0.85;
+}
+
+.particle {
+  position: absolute;
+  z-index: 5;
+  pointer-events: none;
+  font-size: 16px;
+  font-weight: 800;
+  color: #ec4899;
+  animation: petFloatParticle 0.95s ease-out forwards;
+}
+
+.progressBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.progressHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-title);
+}
+
+.progressSub { font-size: 12px; font-weight: 600; color: var(--muted-foreground); }
+
+.progressTrack {
+  width: 100%;
+  height: 12px;
+  border-radius: 9999px;
+  background: var(--muted);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #735bf2, #a855f7, #ec4899);
+  transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.statsRow {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.statChip {
+  background: var(--bg-app);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 9px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--muted-foreground);
+  font-weight: 600;
+}
+
+.statChip strong { font-size: 13.5px; color: var(--text-title); font-weight: 800; }
+
+.actionRow {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 10px;
+}
+
+.waterBtn,
+.patBtn {
+  padding: 12px 14px;
+  border-radius: 16px;
+  border-style: solid;
+  border-width: 1.5px 1.5px 4px;
+  font-size: 13.5px;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: transform 0.1s ease, border-bottom-width 0.1s ease;
+}
+
+.waterBtn {
+  border-color: #5840d8;
+  background: linear-gradient(135deg, #735bf2, #6366f1);
+  color: #ffffff;
+}
+
+.waterBtnDone {
+  background: rgba(0, 179, 131, 0.12);
+  border-color: rgba(0, 179, 131, 0.35);
+  border-bottom-width: 2px;
+  color: #009e73;
+  cursor: default;
+}
+
+:global(html.dark) .waterBtnDone { color: #34d399; }
+
+.patBtn {
+  border-color: rgba(236, 72, 153, 0.35);
+  background: rgba(236, 72, 153, 0.1);
+  color: #db2777;
+}
+
+:global(html.dark) .patBtn { color: #f472b6; background: rgba(236, 72, 153, 0.16); }
+
+.waterBtn:active:not(:disabled),
+.patBtn:active {
+  transform: translateY(2px);
+  border-bottom-width: 2px;
+}
+
+@keyframes petIdleFloat {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  50% { transform: translateY(-6px) scale(1.02, 0.99); }
+}
+
+@keyframes petHappyJump {
+  0% { transform: translateY(0) scale(1.08, 0.9); }
+  35% { transform: translateY(-22px) scale(0.95, 1.07); }
+  65% { transform: translateY(-6px) scale(1.04, 0.96); }
+  100% { transform: translateY(0) scale(1, 1); }
+}
+
+@keyframes petFloatParticle {
+  0% { opacity: 1; transform: translate(-50%, 0) scale(0.8); }
+  100% { opacity: 0; transform: translate(-50%, -64px) scale(1.25); }
+}
+
+@keyframes petFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes petSlideUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
