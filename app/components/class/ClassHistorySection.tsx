@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import {
   ChevronDown,
   ChevronUp,
@@ -54,6 +54,20 @@ export default function ClassHistorySection({
 }: ClassHistorySectionProps) {
   const hasHistory = editingClass.rates.length > 1 || editingClass.periods.length > 1;
   const totalMilestones = editingClass.rates.length + editingClass.periods.length;
+  const stopBoxRef = useRef<HTMLDivElement>(null);
+  const reopenBoxRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (showStopBox) {
+      stopBoxRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    }
+  }, [showStopBox]);
+
+  useEffect(() => {
+    if (showReopenBox) {
+      reopenBoxRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    }
+  }, [showReopenBox]);
 
   return (
     <>
@@ -151,54 +165,50 @@ export default function ClassHistorySection({
         </div>
 
         {showStopBox && (
-          <div className={styles.stopBox}>
+          <div ref={stopBoxRef} className={styles.stopBox}>
             <label className={sharedStyles.fieldLabel} style={{ paddingLeft: 0 }}>
               Dạy hết ngày nào rồi ngừng? (Lịch sử trước đó được giữ nguyên):
             </label>
-            <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+            <div className={styles.stopBoxControls}>
               <input
                 type="date"
-                className={sharedStyles.fieldInput}
+                className={`${sharedStyles.fieldInput} ${styles.stopDateInput}`}
                 value={stopFromDate}
                 onChange={(e) => onStopDateChange(e.target.value)}
                 disabled={loading}
-                style={{ flex: 1 }}
               />
               <button
                 type="button"
                 onClick={onStopClass}
                 disabled={loading || !stopFromDate}
-                className={styles.modalSaveBtn}
-                style={{ flex: '0 0 auto', padding: '12px 16px' }}
+                className={`${styles.modalSaveBtn} ${styles.stopConfirmBtn}`}
               >
-                Xác nhận ngừng
+                {loading ? 'Đang xử lý...' : 'Xác nhận ngừng'}
               </button>
             </div>
           </div>
         )}
 
         {showReopenBox && (
-          <div className={styles.stopBox}>
+          <div ref={reopenBoxRef} className={styles.stopBox}>
             <label className={sharedStyles.fieldLabel} style={{ paddingLeft: 0 }}>
               Mở lại lớp bắt đầu từ ngày (khoảng thời gian đã nghỉ trước đó vẫn giữ nguyên):
             </label>
-            <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+            <div className={styles.stopBoxControls}>
               <input
                 type="date"
-                className={sharedStyles.fieldInput}
+                className={`${sharedStyles.fieldInput} ${styles.stopDateInput}`}
                 value={reopenFromDate}
                 onChange={(e) => onReopenDateChange(e.target.value)}
                 disabled={loading}
-                style={{ flex: 1 }}
               />
               <button
                 type="button"
                 onClick={onReopenClass}
                 disabled={loading || !reopenFromDate}
-                className={styles.modalSaveBtn}
-                style={{ flex: '0 0 auto', padding: '12px 16px' }}
+                className={`${styles.modalSaveBtn} ${styles.stopConfirmBtn}`}
               >
-                Xác nhận mở lại
+                {loading ? 'Đang xử lý...' : 'Xác nhận mở lại'}
               </button>
             </div>
           </div>

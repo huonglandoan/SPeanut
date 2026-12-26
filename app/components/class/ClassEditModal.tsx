@@ -1,6 +1,7 @@
 'use client';
 
-import React from 'react';
+import React, { useSyncExternalStore } from 'react';
+import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import type { GroupedClassDisplay } from '../../services/class/types';
 import sharedStyles from '../../styles/Class.module.css';
@@ -17,13 +18,19 @@ interface ClassEditModalProps {
   onSuccess: (msg: string) => void;
 }
 
+const emptySubscribe = () => () => {};
+
 export default function ClassEditModal(props: ClassEditModalProps) {
   const { editingClass, onClose } = props;
   const s = useClassEditModal(props);
+  const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
 
-  return (
+  if (!mounted) return null;
+
+  return createPortal(
     <div className={styles.modalOverlay} onClick={() => !s.loading && onClose()}>
       <div className={styles.modalContent} onClick={(e) => e.stopPropagation()}>
+        <div className={styles.modalGrabHandle} aria-hidden="true" />
         <button
           type="button"
           className={styles.modalCloseBtn}
@@ -223,6 +230,7 @@ export default function ClassEditModal(props: ClassEditModalProps) {
           onDeleteClass={s.handleDeleteFromModal}
         />
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

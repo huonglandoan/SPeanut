@@ -23,13 +23,13 @@
 .modalOverlay {
   position: fixed;
   inset: 0;
-  background-color: rgba(15, 23, 42, 0.5);
+  background-color: rgba(15, 23, 42, 0.52);
   backdrop-filter: blur(5px);
   -webkit-backdrop-filter: blur(5px);
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 1200;
+  z-index: 1500;
   padding: 16px;
   animation: modalFadeIn 0.18s ease-out;
 }
@@ -42,6 +42,8 @@
   max-width: 520px;
   max-height: 90dvh;
   overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
   padding: 24px;
   position: relative;
   box-shadow: 0 24px 48px rgba(0, 0, 0, 0.18);
@@ -49,6 +51,19 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
+}
+
+.modalContent > * {
+  flex-shrink: 0;
+}
+
+.modalGrabHandle {
+  display: none;
+  width: 40px;
+  height: 4px;
+  border-radius: 9999px;
+  background-color: var(--border, #cbd5e1);
+  margin: -4px auto 2px;
 }
 
 :global(.dark) .modalContent {
@@ -132,10 +147,14 @@
 
   .modalContent {
     max-width: 100%;
-    max-height: 92dvh;
+    max-height: 88dvh;
     border-radius: 24px 24px 0 0;
-    padding: 20px 18px calc(22px + env(safe-area-inset-bottom, 0px));
+    padding: 16px 16px calc(32px + env(safe-area-inset-bottom, 12px));
     overscroll-behavior: contain;
+  }
+
+  .modalGrabHandle {
+    display: block;
   }
 }
 
@@ -293,13 +312,15 @@
 .ghostStopBtn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
-  padding: 8px 12px;
+  min-height: 40px;
+  padding: 8px 14px;
   border-radius: 10px;
   border: 1px solid var(--border, #cbd5e1);
   background: transparent;
   color: var(--text-main, #475569);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -313,13 +334,15 @@
 .ghostDeleteBtn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
-  padding: 8px 12px;
+  min-height: 40px;
+  padding: 8px 14px;
   border-radius: 10px;
   border: 1px solid rgba(255, 59, 48, 0.25);
   background: rgba(255, 59, 48, 0.05);
   color: #ff3b30;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -333,9 +356,42 @@
 .stopBox {
   background: var(--bg-app, #f8fafc);
   border: 1px solid var(--border, #cbd5e1);
-  border-radius: 12px;
-  padding: 12px;
+  border-radius: 14px;
+  padding: 14px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
+}
+
+.stopBoxControls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.stopDateInput {
+  width: 100%;
+  min-width: 0;
+}
+
+.stopConfirmBtn {
+  width: 100%;
+  min-height: 44px;
+  padding: 12px 16px;
+}
+
+@media (min-width: 481px) {
+  .stopBoxControls {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .stopDateInput {
+    flex: 1;
+  }
+
+  .stopConfirmBtn {
+    width: auto;
+    flex: 0 0 auto;
+  }
 }
